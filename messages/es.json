@@ -59,6 +59,8 @@
     "noVehiclesAvailable": "No hay vehículos disponibles para esta zona.",
     "vehicleUnavailable": "No disponible para este destino",
     "selectHotelForPrice": "Elige tu hotel para ver el precio de cada vehículo.",
+    "needHotel": "Elige tu hotel para continuar.",
+    "needVehicle": "Elige un vehículo para continuar.",
     "hotelNotListed": "¿No ves tu hotel?",
     "quoteViaWhatsapp": "Pídenos una cotización por WhatsApp",
     "quoteWhatsappMessage": "Hola, quiero cotizar un traslado desde {origin} hasta {destination}.",

@@ -143,6 +143,9 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
   const [listOpen, setListOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const activityWrapRef = useRef<HTMLDivElement>(null);
+  const vehicleSectionRef = useRef<HTMLDivElement>(null);
+  // Set when Search is pressed before the hotel and vehicle are chosen, so the form can say what is missing.
+  const [showMissing, setShowMissing] = useState(false);
 
   // An airport with no priced route yet would only show an empty vehicle list,
   // so it stays hidden until Sanity has at least one route for it.
@@ -337,6 +340,25 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
       : "";
 
   const transferReady = Boolean(selectedHotel && selectedRate);
+  const missingHotel = showMissing && !selectedHotel;
+  const missingVehicle = showMissing && !selectedRate;
+
+  useEffect(() => {
+    if (transferReady) setShowMissing(false);
+  }, [transferReady]);
+
+  // Pressing the greyed-out Search used to do nothing at all. Now it says what is missing
+  // and takes the visitor to that field: the hotel first, then the vehicle.
+  const explainMissing = () => {
+    setShowMissing(true);
+    if (!selectedHotel) {
+      const field = document.getElementById("hero-hotel");
+      field?.scrollIntoView({ behavior: "smooth", block: "center" });
+      field?.focus({ preventScroll: true });
+    } else {
+      vehicleSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
 
   // Picking a vehicle and pressing Search is the transfer equivalent of "Book Now".
   const trackTransferClick = () => {
@@ -535,6 +557,11 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
               >
                 {t("hotelDestination")}
               </label>
+              {missingHotel ? (
+                <p role="alert" className="-mt-1 mb-2 text-sm font-medium text-red-600">
+                  {t("needHotel")}
+                </p>
+              ) : null}
               <div className="relative">
                 <input
                   id="hero-hotel"
@@ -555,7 +582,12 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
                     }
                   }}
                   placeholder={t("hotelSearchPlaceholder")}
-                  className="h-12 w-full rounded-xl border border-slate-200 py-2 pl-4 pr-11 text-sm text-slate-800 outline-none transition focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15"
+                  aria-invalid={missingHotel}
+                  className={`h-12 w-full rounded-xl border py-2 pl-4 pr-11 text-sm text-slate-800 outline-none transition focus:ring-2 ${
+                    missingHotel
+                      ? "border-red-500 ring-2 ring-red-500/15 focus:border-red-500 focus:ring-red-500/20"
+                      : "border-slate-200 focus:border-blue-800 focus:ring-blue-800/15"
+                  }`}
                 />
                 {hotelQuery.trim().length > 0 || selectedHotel ? (
                   <button
@@ -618,10 +650,19 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
             </div>
 
             {selectedHotel || vehiclesFirst ? (
-              <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-blue-950">
+              <div ref={vehicleSectionRef}>
+                <p
+                  className={`mb-3 text-xs font-semibold uppercase tracking-[0.16em] ${
+                    missingVehicle ? "text-red-600" : "text-blue-950"
+                  }`}
+                >
                   {t("selectVehicle")}
                 </p>
+                {missingVehicle ? (
+                  <p role="alert" className="-mt-1 mb-3 text-sm font-medium text-red-600">
+                    {t("needVehicle")}
+                  </p>
+                ) : null}
                 {vehiclesFirst && transfersLoading ? (
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-hidden="true">
                     {[0, 1, 2, 3].map((n) => (
@@ -705,6 +746,7 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
                 onClick={(e) => {
                   if (!transferReady) {
                     e.preventDefault();
+                    explainMissing();
                     return;
                   }
                   trackTransferClick();
@@ -714,7 +756,7 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
                 className={`inline-flex h-12 w-full items-center justify-center rounded-xl px-8 text-sm font-semibold uppercase tracking-wide transition md:ml-auto md:w-auto ${
                   transferReady
                     ? "bg-orange-500 text-white shadow-md shadow-orange-500/30 hover:bg-orange-600"
-                    : "cursor-not-allowed bg-slate-200 text-slate-500"
+                    : "cursor-pointer bg-slate-200 text-slate-500"
                 }`}
               >
                 {t("searchButton")}
