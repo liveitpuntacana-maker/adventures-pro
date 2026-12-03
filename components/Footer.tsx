@@ -16,9 +16,26 @@ const FOOTER_WHATSAPP_URL = getUniversalWhatsAppUrl(
   "Hola, deseo información sobre una excursión o traslado",
 );
 
+// Tourist.com partner badge (supplied by the partner). The image is one static
+// SVG with no scripts; the badge service supports en / es / fr.
+const TOURIST_BADGE_HREF = "https://tourist.com/p/112918?s=website";
+const TOURIST_BADGE_ALT: Record<string, string> = {
+  en: "Tourist Friendly – up to 5% off with Tourist Card",
+  es: "Tourist Friendly – hasta 5% de descuento con la Tourist Card",
+  fr: "Tourist Friendly – jusqu'à 5 % de réduction avec la Tourist Card",
+};
+
+function touristBadgeLang(locale: string): "en" | "es" | "fr" {
+  const l = locale.toLowerCase();
+  if (l.startsWith("es")) return "es";
+  if (l.startsWith("fr")) return "fr";
+  return "en";
+}
+
 export default function Footer() {
   const t = useTranslations("Footer");
   const currentLocale = useLocale();
+  const badgeLang = touristBadgeLang(currentLocale);
 
   return (
     <footer className="w-full border-t border-white/10 bg-zinc-950 text-gray-400">
@@ -149,6 +166,27 @@ export default function Footer() {
               </svg>
             </a>
           </div>
+        </div>
+      </div>
+      <div className="border-t border-white/10 py-6">
+        <div className="flex justify-center px-6">
+          <a
+            href={TOURIST_BADGE_HREF}
+            target="_blank"
+            rel="noopener nofollow"
+            className="inline-block rounded-xl transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- external partner SVG badge */}
+            <img
+              src={`https://badge.tourist.com/badge/112918.svg?variant=featured&theme=light&msg=discount&d=5&lang=${badgeLang}&v=2`}
+              alt={TOURIST_BADGE_ALT[badgeLang]}
+              width={209}
+              height={60}
+              loading="lazy"
+              decoding="async"
+              className="h-[60px] w-auto max-w-full"
+            />
+          </a>
         </div>
       </div>
       <div className="border-t border-white/10 py-4">
