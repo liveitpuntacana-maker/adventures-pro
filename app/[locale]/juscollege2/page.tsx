@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { FlowProvider, HideWhenDone } from "@/components/juscollege/FlowGate";
 import RegistrationForm, { EMPTY_VALUES, type FormValues } from "@/components/juscollege/RegistrationForm";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
@@ -158,7 +159,9 @@ export default async function JusCollegeRegisterPage({ params, searchParams }: P
             : null;
 
   return (
+    <FlowProvider>
     <div className="bg-white">
+      <HideWhenDone>
       <section className="w-full">
         <div className="mx-auto w-full max-w-5xl md:overflow-hidden md:rounded-b-3xl">
           <Image
@@ -172,8 +175,10 @@ export default async function JusCollegeRegisterPage({ params, searchParams }: P
           />
         </div>
       </section>
+      </HideWhenDone>
 
       <div className="mx-auto max-w-4xl px-4 py-10 md:px-8 md:py-14">
+        <HideWhenDone>
         {data.logo ? (
           <div className="flex justify-center border-b border-slate-100 pb-8">
             <Image
@@ -217,6 +222,7 @@ export default async function JusCollegeRegisterPage({ params, searchParams }: P
             </article>
           </section>
         ) : null}
+        </HideWhenDone>
 
         <section className="mt-12">
           {message ? (
@@ -238,6 +244,7 @@ export default async function JusCollegeRegisterPage({ params, searchParams }: P
           ) : null}
         </section>
 
+        <HideWhenDone>
         {notices.length ? (
           <section className="mt-12 rounded-2xl border border-slate-200 bg-slate-50 p-6 md:p-8">
             {data.noticeTitle ? (
@@ -264,7 +271,9 @@ export default async function JusCollegeRegisterPage({ params, searchParams }: P
             {data.supportEmail}
           </p>
         ) : null}
+        </HideWhenDone>
       </div>
     </div>
+    </FlowProvider>
   );
 }

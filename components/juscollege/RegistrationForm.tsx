@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useFlow } from "@/components/juscollege/FlowGate";
 import { AIRLINES } from "@/lib/juscollege/airlines";
 
 export type FormValues = {
@@ -62,6 +63,7 @@ export default function RegistrationForm({ heading, intro, token, hotels, initia
   const [error, setError] = useState("");
   const [badFields, setBadFields] = useState<string[]>([]);
   const [sentTo, setSentTo] = useState("");
+  const { setDone } = useFlow();
 
   const set = (key: keyof FormValues) => (value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
@@ -89,6 +91,8 @@ export default function RegistrationForm({ heading, intro, token, hotels, initia
       if (response.ok && result.ok) {
         setSentTo(values.email.trim());
         setStatus(result.updated ? "updated" : "done");
+        setDone(true);
+        window.scrollTo({ top: 0 });
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
