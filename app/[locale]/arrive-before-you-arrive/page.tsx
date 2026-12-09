@@ -64,117 +64,30 @@ const PHOTOS = {
   group: photo("4bc9c838723bfa785ef968257a797b3fb503ef14-1920x1080.jpg", 1600, 700),
 };
 
-type IconName =
-  | "compass"
-  | "clipboard"
-  | "plane"
-  | "sun"
-  | "heart"
-  | "waves"
-  | "mountain"
-  | "route";
-
-function Icon({ name, className }: { name: IconName; className?: string }) {
-  const common = {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-    className,
-  };
-
-  switch (name) {
-    case "compass":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="10" />
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-        </svg>
-      );
-    case "clipboard":
-      return (
-        <svg {...common}>
-          <rect x="8" y="2" width="8" height="4" rx="1" />
-          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-          <path d="m9 14 2 2 4-4" />
-        </svg>
-      );
-    case "plane":
-      return (
-        <svg {...common}>
-          <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
-        </svg>
-      );
-    case "sun":
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-      );
-    case "heart":
-      return (
-        <svg {...common}>
-          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-        </svg>
-      );
-    case "waves":
-      return (
-        <svg {...common}>
-          <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
-          <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
-          <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" />
-        </svg>
-      );
-    case "mountain":
-      return (
-        <svg {...common}>
-          <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
-        </svg>
-      );
-    case "route":
-      return (
-        <svg {...common}>
-          <circle cx="6" cy="19" r="3" />
-          <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
-          <circle cx="18" cy="5" r="3" />
-        </svg>
-      );
-  }
-}
-
-const STEPS: { n: string; title: string; text: string; icon: IconName }[] = [
+const STEPS: { n: string; title: string; text: string }[] = [
   {
     n: "01",
     title: "Discover",
-    icon: "compass",
     text: "You tell us who is traveling, why, and what a great trip looks like for you and your group.",
   },
   {
     n: "02",
     title: "Prepare",
-    icon: "clipboard",
     text: "We propose the itinerary, showing what is confirmed, what is flexible and the backup options.",
   },
   {
     n: "03",
     title: "Arrive",
-    icon: "plane",
     text: "We coordinate arrival and local arrangements so the vacation starts smoothly.",
   },
   {
     n: "04",
     title: "Enjoy",
-    icon: "sun",
     text: "A real person from our team is a message away during your stay, to help with changes and confirm your departure plans.",
   },
   {
     n: "05",
     title: "Welcome back",
-    icon: "heart",
     text: "We’ll stay in touch, remember what you loved, and make your next trip even more yours.",
   },
 ];
@@ -206,21 +119,18 @@ const INTERESTS: { title: string; text: string; src: string; alt: string }[] = [
   },
 ];
 
-const REGIONS: { title: string; text: string; icon: IconName }[] = [
+const REGIONS: { title: string; text: string }[] = [
   {
     title: "Coast",
     text: "Punta Cana, Cap Cana, La Romana, Bayahibe and Miches.",
-    icon: "waves",
   },
   {
     title: "Highlands",
     text: "Jarabacoa and the central mountains, for a cooler pace.",
-    icon: "mountain",
   },
   {
     title: "Combined route",
     text: "Multi-stop trips when timing, routes and availability allow.",
-    icon: "route",
   },
 ];
 
@@ -308,22 +218,20 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
         <h2 className="text-3xl font-bold tracking-tight text-[#081031] md:text-4xl">
           How it works – from start to finish
         </h2>
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
           {STEPS.map((step) => (
-            <li
-              key={step.n}
-              className="flex flex-col rounded-2xl border-t-4 border-[#f58220] bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold tracking-wider text-[#f58220]">
-                  {step.n}
-                </span>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f58220]/10 text-[#f58220]">
-                  <Icon name={step.icon} className="h-5 w-5" />
-                </span>
-              </div>
-              <h3 className="mt-3 text-lg font-bold text-[#081031]">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#2a2f45]">{step.text}</p>
+            <li key={step.n} className="relative border-t border-[#081031]/15 pt-6">
+              <span
+                aria-hidden="true"
+                className="absolute -top-[2px] left-0 h-[3px] w-14 rounded-full bg-gradient-to-r from-[#f58220] to-[#f57b8b]"
+              />
+              <span className="block bg-gradient-to-br from-[#f58220] via-[#fb4f6f] to-[#f57b8b] bg-clip-text text-6xl font-extrabold leading-none tracking-tight text-transparent md:text-7xl">
+                {step.n}
+              </span>
+              <h3 className="mt-5 text-xl font-bold text-[#081031]">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#2a2f45] sm:text-base lg:text-sm">
+                {step.text}
+              </p>
             </li>
           ))}
         </ol>
@@ -369,19 +277,15 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
         <h2 className="text-3xl font-bold tracking-tight text-[#081031] md:text-4xl">
           Beach, mountains, or both
         </h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-3">
           {REGIONS.map((region) => (
-            <article
-              key={region.title}
-              className="flex gap-4 rounded-2xl border-t-4 border-[#28c6e6] bg-white p-5 shadow-sm md:flex-col"
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#28c6e6]/15 text-[#0b86a3]">
-                <Icon name={region.icon} className="h-6 w-6" />
-              </span>
-              <div>
-                <h3 className="text-lg font-bold text-[#081031]">{region.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[#2a2f45]">{region.text}</p>
-              </div>
+            <article key={region.title} className="relative border-t border-[#081031]/15 pt-6">
+              <span
+                aria-hidden="true"
+                className="absolute -top-[2px] left-0 h-[3px] w-14 rounded-full bg-gradient-to-r from-[#28c6e6] to-[#0b86a3]"
+              />
+              <h3 className="text-xl font-bold text-[#081031]">{region.title}</h3>
+              <p className="mt-2 text-base leading-relaxed text-[#2a2f45]">{region.text}</p>
             </article>
           ))}
         </div>
