@@ -414,6 +414,8 @@
     "justNow": "Confirmé à l’instant",
     "error": "Impossible de confirmer. Veuillez réessayer.",
     "afterConfirmUsed": "Ce trajet a déjà été confirmé.",
-    "signOut": "Changer de PIN"
+    "signOut": "Changer de PIN",
+    "nameLabel": "Votre nom",
+    "usedAtBy": "Confirmé par {who} le {when}"
   }
 }

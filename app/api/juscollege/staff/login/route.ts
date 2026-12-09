@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   checkPin,
+  cleanStaffName,
   makeStaffCookie,
   STAFF_COOKIE,
   STAFF_COOKIE_MAX_AGE,
@@ -18,8 +19,11 @@ export async function POST(request: Request) {
   if (!staffConfigured()) return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
 
   let pin = "";
+  let name = "";
   try {
-    pin = String(((await request.json()) as { pin?: unknown }).pin ?? "");
+    const body = (await request.json()) as { pin?: unknown; name?: unknown };
+    pin = String(body.pin ?? "");
+    name = cleanStaffName(body.name);
   } catch {
     return NextResponse.json({ ok: false, error: "invalid" }, { status: 400 });
   }
@@ -27,7 +31,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "wrong_pin" }, { status: 401 });
   }
 
-  const cookie = makeStaffCookie();
+  if (name.length < 2) return NextResponse.json({ ok: false, error: "name_required" }, { status: 400 });
+
+  const cookie = makeStaffCookie(name);
   if (!cookie) return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
 
   const response = NextResponse.json({ ok: true });

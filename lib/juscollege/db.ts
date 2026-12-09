@@ -40,7 +40,7 @@ export type Invite = { id: number; ref: string };
 
 export type Leg = "arrival" | "departure";
 
-export type ScanRow = { leg: Leg; scanned_at: string };
+export type ScanRow = { leg: Leg; scanned_at: string; scanned_by: string | null };
 
 function config() {
   const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
@@ -177,7 +177,7 @@ export async function findRegistrationByQr(
 
   const [invites, scans] = await Promise.all([
     rest<{ ref: string }[]>(`jc_invites?id=eq.${registration.invite_id}&select=ref&limit=1`),
-    rest<ScanRow[]>(`jc_scans?registration_id=eq.${registration.id}&select=leg,scanned_at`),
+    rest<ScanRow[]>(`jc_scans?registration_id=eq.${registration.id}&select=leg,scanned_at,scanned_by`),
   ]);
   return { registration, ref: invites[0]?.ref ?? "", scans };
 }
@@ -187,12 +187,12 @@ export async function findRegistrationByQr(
  * makes this the single-use lock: the second attempt, even a simultaneous one,
  * gets `null` and the caller reads back when the first one happened.
  */
-export async function recordScan(registrationId: number, leg: Leg): Promise<ScanRow | null> {
+export async function recordScan(registrationId: number, leg: Leg, scannedBy: string): Promise<ScanRow | null> {
   try {
-    const rows = await rest<ScanRow[]>("jc_scans?select=leg,scanned_at", {
+    const rows = await rest<ScanRow[]>("jc_scans?select=leg,scanned_at,scanned_by", {
       method: "POST",
       prefer: "return=representation",
-      body: JSON.stringify({ registration_id: registrationId, leg }),
+      body: JSON.stringify({ registration_id: registrationId, leg, scanned_by: scannedBy }),
     });
     return rows[0] ?? null;
   } catch (error) {
@@ -203,7 +203,7 @@ export async function recordScan(registrationId: number, leg: Leg): Promise<Scan
 
 export async function findScan(registrationId: number, leg: Leg): Promise<ScanRow | null> {
   const rows = await rest<ScanRow[]>(
-    `jc_scans?registration_id=eq.${registrationId}&leg=eq.${leg}&select=leg,scanned_at&limit=1`,
+    `jc_scans?registration_id=eq.${registrationId}&leg=eq.${leg}&select=leg,scanned_at,scanned_by&limit=1`,
   );
   return rows[0] ?? null;
 }

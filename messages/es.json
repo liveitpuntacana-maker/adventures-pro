@@ -412,6 +412,8 @@
     "justNow": "Confirmado ahora",
     "error": "No se pudo confirmar. Inténtalo de nuevo.",
     "afterConfirmUsed": "Este tramo ya había sido confirmado.",
-    "signOut": "Cambiar de PIN"
+    "signOut": "Cambiar de PIN",
+    "nameLabel": "Tu nombre",
+    "usedAtBy": "Confirmado por {who} el {when}"
   }
 }

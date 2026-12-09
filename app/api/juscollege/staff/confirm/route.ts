@@ -9,7 +9,7 @@ import {
   recordScan,
   type Leg,
 } from "@/lib/juscollege/db";
-import { isStaffCookie, STAFF_COOKIE } from "@/lib/juscollege/staff";
+import { staffNameFromCookie, STAFF_COOKIE } from "@/lib/juscollege/staff";
 
 /**
  * The airport team confirms a pickup. Only a valid staff cookie gets through,
@@ -17,7 +17,8 @@ import { isStaffCookie, STAFF_COOKIE } from "@/lib/juscollege/staff";
  */
 export async function POST(request: Request) {
   const cookieStore = await cookies();
-  if (!isStaffCookie(cookieStore.get(STAFF_COOKIE)?.value)) {
+  const staffName = staffNameFromCookie(cookieStore.get(STAFF_COOKIE)?.value);
+  if (!staffName) {
     return NextResponse.json({ ok: false, error: "forbidden" }, { status: 403 });
   }
   if (!dbConfigured()) return NextResponse.json({ ok: false, error: "unavailable" }, { status: 503 });
@@ -37,13 +38,13 @@ export async function POST(request: Request) {
     const found = await findRegistrationByQr(body.c);
     if (!found) return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
 
-    const scan = await recordScan(found.registration.id, leg);
-    if (scan) return NextResponse.json({ ok: true, scannedAt: scan.scanned_at });
+    const scan = await recordScan(found.registration.id, leg, staffName);
+    if (scan) return NextResponse.json({ ok: true, scannedAt: scan.scanned_at, scannedBy: scan.scanned_by });
 
     // Someone confirmed this leg first. Say when.
     const earlier = await findScan(found.registration.id, leg);
     return NextResponse.json(
-      { ok: false, error: "already_used", scannedAt: earlier?.scanned_at ?? null },
+      { ok: false, error: "already_used", scannedAt: earlier?.scanned_at ?? null, scannedBy: earlier?.scanned_by ?? null },
       { status: 409 },
     );
   } catch (error) {

@@ -11,13 +11,15 @@ type Props = {
   isToday: boolean;
   /** Already confirmed: when, formatted on the server. */
   usedAt: string | null;
+  usedBy: string | null;
 };
 
 /** One pickup leg of a QR: a big confirm button, or a red "already used" block. */
-export default function LegConfirm({ token, leg, title, detail, isToday, usedAt }: Props) {
+export default function LegConfirm({ token, leg, title, detail, isToday, usedAt, usedBy }: Props) {
   const t = useTranslations("JusCollegeStaff");
   const [state, setState] = useState<"idle" | "busy" | "done" | "used" | "error">(usedAt ? "used" : "idle");
   const [when, setWhen] = useState<string | null>(usedAt);
+  const [who, setWho] = useState<string | null>(usedBy);
 
   async function confirm() {
     if (state === "busy") return;
@@ -28,13 +30,14 @@ export default function LegConfirm({ token, leg, title, detail, isToday, usedAt 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ c: token, leg }),
       });
-      const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; scannedAt?: string | null };
+      const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; scannedAt?: string | null; scannedBy?: string | null };
       if (response.ok && result.ok) {
         setState("done");
         return;
       }
       if (result.error === "already_used") {
         setWhen(result.scannedAt ? new Date(result.scannedAt).toLocaleString("es-DO", { timeZone: "America/Santo_Domingo", dateStyle: "medium", timeStyle: "short" }) : null);
+        setWho(result.scannedBy ?? null);
         setState("used");
         return;
       }
@@ -67,7 +70,7 @@ export default function LegConfirm({ token, leg, title, detail, isToday, usedAt 
       {state === "used" ? (
         <div role="status" className="mt-4">
           <p className="text-2xl font-extrabold text-red-700">{t("alreadyUsed")}</p>
-          {when ? <p className="mt-1 text-sm text-red-800">{t("usedAt", { when })}</p> : null}
+          {when ? <p className="mt-1 text-sm text-red-800">{who ? t("usedAtBy", { when, who }) : t("usedAt", { when })}</p> : null}
         </div>
       ) : state === "done" ? (
         <p role="status" className="mt-4 text-2xl font-extrabold text-emerald-700">

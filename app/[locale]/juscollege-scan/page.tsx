@@ -104,6 +104,7 @@ export default async function JusCollegeScanPage({ params, searchParams }: PageP
     new Date(iso).toLocaleString(intl, { timeZone: TIME_ZONE, dateStyle: "medium", timeStyle: "short" });
   const today = todayInResort();
   const used = (leg: "arrival" | "departure") => scans.find((s) => s.leg === leg)?.scanned_at ?? null;
+  const usedBy = (leg: "arrival" | "departure") => scans.find((s) => s.leg === leg)?.scanned_by ?? null;
 
   return (
     <div className="mx-auto max-w-md px-4 py-8">
@@ -140,6 +141,7 @@ export default async function JusCollegeScanPage({ params, searchParams }: PageP
           detail={`${day(r.arrival_date)}, ${r.arrival_time}, ${r.arrival_airline} ${r.arrival_flight}`}
           isToday={r.arrival_date === today}
           usedAt={used("arrival") ? stamp(used("arrival") as string) : null}
+          usedBy={usedBy("arrival")}
         />
         <LegConfirm
           token={token as string}
@@ -148,6 +150,7 @@ export default async function JusCollegeScanPage({ params, searchParams }: PageP
           detail={`${day(r.departure_date)}, ${r.departure_time}, ${r.departure_airline} ${r.departure_flight}`}
           isToday={r.departure_date === today}
           usedAt={used("departure") ? stamp(used("departure") as string) : null}
+          usedBy={usedBy("departure")}
         />
       </div>
     </div>

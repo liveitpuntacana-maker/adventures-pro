@@ -8,20 +8,21 @@ import { useTranslations } from "next-intl";
 export default function StaffPinForm() {
   const t = useTranslations("JusCollegeStaff");
   const router = useRouter();
+  const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !pin) return;
+    if (busy || !pin || name.trim().length < 2) return;
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/juscollege/staff/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin }),
+        body: JSON.stringify({ pin, name }),
       });
       if (response.ok) {
         router.refresh();
@@ -37,6 +38,19 @@ export default function StaffPinForm() {
 
   return (
     <form onSubmit={onSubmit} className="mx-auto mt-8 max-w-xs text-left">
+      <label htmlFor="jc-name" className="block text-sm font-semibold text-[#0a192f]">
+        {t("nameLabel")}
+      </label>
+      <input
+        id="jc-name"
+        type="text"
+        autoComplete="name"
+        maxLength={40}
+        required
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        className="mt-1.5 mb-4 block h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-[#0a192f] focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+      />
       <label htmlFor="jc-pin" className="block text-sm font-semibold text-[#0a192f]">
         {t("pinLabel")}
       </label>

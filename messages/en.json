@@ -412,6 +412,8 @@
     "justNow": "Confirmed just now",
     "error": "Could not confirm. Please try again.",
     "afterConfirmUsed": "This leg was already confirmed.",
-    "signOut": "Change PIN"
+    "signOut": "Change PIN",
+    "nameLabel": "Your name",
+    "usedAtBy": "Confirmed by {who} on {when}"
   }
 }

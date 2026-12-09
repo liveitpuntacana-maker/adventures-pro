@@ -34,24 +34,44 @@ export function checkPin(input: string): boolean {
   return timingSafeEqual(digest(input.trim()), digest(pin.trim()));
 }
 
-function sign(expires: string, key: Buffer) {
-  return createHmac("sha256", key).update(expires).digest("hex");
+function sign(payload: string, key: Buffer) {
+  return createHmac("sha256", key).update(payload).digest("hex");
 }
 
-export function makeStaffCookie(now = Date.now()): string | null {
+/** A name as typed by a staff member: one line, no markup characters, short. */
+export function cleanStaffName(value: unknown): string {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f<>&"'`]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+}
+
+/** The cookie carries the expiry and the name, both covered by the signature. */
+export function makeStaffCookie(name: string, now = Date.now()): string | null {
   const key = signingKey();
-  if (!key) return null;
+  const clean = cleanStaffName(name);
+  if (!key || clean.length < 2) return null;
   const expires = String(now + STAFF_COOKIE_MAX_AGE * 1000);
-  return `${expires}.${sign(expires, key)}`;
+  const encoded = Buffer.from(clean, "utf8").toString("base64url");
+  const payload = `${expires}.${encoded}`;
+  return `${payload}.${sign(payload, key)}`;
+}
+
+/** Returns the staff member's name when the cookie is valid, otherwise null. */
+export function staffNameFromCookie(value: string | undefined, now = Date.now()): string | null {
+  const key = signingKey();
+  if (!key || !value) return null;
+  const [expires, encoded, signature] = value.split(".");
+  if (!expires || !encoded || !signature || !/^\d+$/.test(expires)) return null;
+  if (Number(expires) < now) return null;
+  const expected = Buffer.from(sign(`${expires}.${encoded}`, key));
+  const given = Buffer.from(signature);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  const name = cleanStaffName(Buffer.from(encoded, "base64url").toString("utf8"));
+  return name.length >= 2 ? name : null;
 }
 
 export function isStaffCookie(value: string | undefined, now = Date.now()): boolean {
-  const key = signingKey();
-  if (!key || !value) return false;
-  const [expires, signature] = value.split(".");
-  if (!expires || !signature || !/^\d+$/.test(expires)) return false;
-  if (Number(expires) < now) return false;
-  const expected = Buffer.from(sign(expires, key));
-  const given = Buffer.from(signature);
-  return expected.length === given.length && timingSafeEqual(expected, given);
+  return staffNameFromCookie(value, now) !== null;
 }
