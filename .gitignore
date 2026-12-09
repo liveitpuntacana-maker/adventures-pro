@@ -47,3 +47,6 @@ next-env.d.ts
 
 # exports de Search Console
 *-Performance-on-Search-*/
+
+# informes con enlaces secretos de JusCollege: nunca al repositorio
+/informes/juscollege/

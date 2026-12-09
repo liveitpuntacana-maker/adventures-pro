@@ -122,7 +122,10 @@ export default function LanguageSwitcher({ compact = false }: LanguageSwitcherPr
 
   const selectLocale = (code: AppLocale) => {
     if (!routing.locales.includes(code)) return;
-    router.replace(pathname, { locale: code });
+    // The JusCollege registration link carries its secret in ?t=..., so keep the
+    // query string there or the student loses the link when changing language.
+    const keepQuery = pathname.startsWith("/juscollege2") ? window.location.search : "";
+    router.replace(`${pathname}${keepQuery}`, { locale: code });
     setOpen(false);
   };
 
