@@ -57,3 +57,12 @@ create or replace view jc_departures as
 
 revoke all on jc_arrivals   from anon, authenticated;
 revoke all on jc_departures from anon, authenticated;
+
+-- The project was created with "Grant API access to new tables automatically"
+-- OFF, so nobody has access by default. Give the server's service role, and only
+-- it, what it needs. (The service role bypasses row level security.)
+grant usage on schema public to service_role;
+grant select, insert, update on jc_invites       to service_role;
+grant select, insert, update on jc_registrations to service_role;
+grant select on jc_arrivals, jc_departures       to service_role;
+grant usage, select on all sequences in schema public to service_role;
