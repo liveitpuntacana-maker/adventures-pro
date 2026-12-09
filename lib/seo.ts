@@ -95,6 +95,8 @@ export const STATIC_PATHS = [
   "/faqs",
   // Indexable landing for the Burrows tour; it was missing from the sitemap.
   "/tournee-burrows",
+  // Planning landing for couples and groups; English copy only.
+  "/arrive-before-you-arrive",
 ] as const;
 
 export function hreflangForLocale(locale: AppLocale): string {

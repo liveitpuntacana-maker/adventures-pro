@@ -22,7 +22,11 @@ export const revalidate = 3600;
  * so the sitemap must not offer those URLs. Keep in step with the
  * `availableLocales` each page declares.
  */
-const ENGLISH_ONLY_PATHS = new Set(["/terms-and-conditions", "/cancellation-policy"]);
+const ENGLISH_ONLY_PATHS = new Set([
+  "/terms-and-conditions",
+  "/cancellation-policy",
+  "/arrive-before-you-arrive",
+]);
 
 // tourCount mirrors the noindex rule on the listing pages: a sitemap that
 // submits noindexed URLs shows up as an error in Search Console.
