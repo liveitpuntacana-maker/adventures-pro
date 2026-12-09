@@ -226,9 +226,9 @@ export default async function JusCollegeRegisterPage({ params, searchParams }: P
             </div>
           ) : view.kind === "form" ? (
             <>
-              <h2 className="text-2xl font-bold text-[#0a192f]">{t("formTitle")}</h2>
-              <p className="mt-2 mb-8 max-w-2xl text-base leading-relaxed text-slate-600">{t("formIntro")}</p>
               <RegistrationForm
+                heading={t("formTitle")}
+                intro={t("formIntro")}
                 token={view.token}
                 hotels={hotels}
                 initial={view.initial}

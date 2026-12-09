@@ -72,7 +72,7 @@ export async function buildStudentEmail(input: {
     <tr><td align="center">
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;font-family:Arial,Helvetica,sans-serif;">
         <tr><td style="padding:20px 24px 8px;" align="center">
-          <img src="${SITE_URL}/images/email/juscollege-header.png" width="552" alt="Adventures Finder, JusCollege, Always DR" style="display:block;max-width:100%;height:auto;border:0;">
+          <img src="${SITE_URL}/images/email/juscollege-header.png" width="440" alt="Adventures Finder, JusCollege" style="display:block;max-width:100%;height:auto;border:0;">
         </td></tr>
         <tr><td style="padding:16px 32px 8px;">
           ${p(hi)}
@@ -127,6 +127,64 @@ export async function buildStudentEmail(input: {
 
   return {
     subject: input.updated ? t("subjectUpdated") : t("subject"),
+    html,
+    text,
+  };
+}
+
+/** Internal notice for the company when a student registers or corrects their data. */
+export function buildCompanyEmail(input: { ref: string; updated: boolean; data: Registration }) {
+  const d = input.data;
+  const title = input.updated ? "Registro actualizado" : "Nuevo registro";
+  const when = (date: string, time: string, airline: string, flight: string) =>
+    `${formatDate(date, "es")}, ${time}, ${airline} ${flight}`;
+
+  const rows: [string, string][] = [
+    ["Referencia", input.ref],
+    ["Nombre", `${d.first_name} ${d.last_name}`],
+    ["Correo", d.email],
+    ["Teléfono", d.phone],
+    ["Universidad", d.college],
+    ["Hotel", d.hotel],
+    ["Llegada", when(d.arrival_date, d.arrival_time, d.arrival_airline, d.arrival_flight)],
+    ["Salida", when(d.departure_date, d.departure_time, d.departure_airline, d.departure_flight)],
+    ["Notas", d.notes ?? ""],
+  ];
+
+  const html = `<!doctype html>
+<html lang="es">
+<body style="margin:0;padding:0;background:#f3f4f6;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 12px;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e5e7eb;border-radius:8px;font-family:Arial,Helvetica,sans-serif;">
+        <tr><td style="padding:20px 24px 8px;" align="center">
+          <img src="${SITE_URL}/images/email/juscollege-header.png" width="440" alt="Adventures Finder, JusCollege" style="display:block;max-width:100%;height:auto;border:0;">
+        </td></tr>
+        <tr><td style="padding:16px 32px 8px;">
+          <p style="margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;">Traslado JusCollege</p>
+          <p style="margin:0 0 16px;font-size:22px;font-weight:bold;color:#111827;">${escapeHtml(title)}: ${escapeHtml(d.first_name)} ${escapeHtml(d.last_name)}</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:15px;line-height:1.5;color:#1f2937;border-top:1px solid #e5e7eb;">
+            ${rows
+              .map(
+                ([k, v]) =>
+                  `<tr><td style="padding:9px 14px 9px 0;vertical-align:top;white-space:nowrap;border-bottom:1px solid #f3f4f6;color:#6b7280;">${escapeHtml(k)}</td><td style="padding:9px 0;border-bottom:1px solid #f3f4f6;"><strong>${escapeHtml(v)}</strong></td></tr>`,
+              )
+              .join("")}
+          </table>
+        </td></tr>
+        <tr><td style="padding:16px 32px 28px;font-size:13px;line-height:1.5;color:#6b7280;">
+          Los datos completos y las listas por llegada y salida están en el panel de JusCollege.
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  const text = [`${title}: ${d.first_name} ${d.last_name}`, "", ...rows.map(([k, v]) => `${k}: ${v}`)].join("\n");
+
+  return {
+    subject: oneLine(`${title} JusCollege: ${d.first_name} ${d.last_name} (${input.ref})`, 200),
     html,
     text,
   };

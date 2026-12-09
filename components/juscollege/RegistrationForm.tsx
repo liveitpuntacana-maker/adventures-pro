@@ -41,6 +41,8 @@ export const EMPTY_VALUES: FormValues = {
 };
 
 type Props = {
+  heading: string;
+  intro: string;
   token: string;
   hotels: string[];
   initial?: FormValues;
@@ -51,7 +53,7 @@ const INPUT =
   "mt-1.5 block h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-[#0a192f] shadow-sm placeholder:text-slate-400 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30";
 const INPUT_ERROR = "border-red-500 focus:border-red-500 focus:ring-red-500/30";
 
-export default function RegistrationForm({ token, hotels, initial, editing = false }: Props) {
+export default function RegistrationForm({ heading, intro, token, hotels, initial, editing = false }: Props) {
   const t = useTranslations("JusCollegeRegister");
   const locale = useLocale();
   const [values, setValues] = useState<FormValues>(initial ?? EMPTY_VALUES);
@@ -59,6 +61,7 @@ export default function RegistrationForm({ token, hotels, initial, editing = fal
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "updated">("idle");
   const [error, setError] = useState("");
   const [badFields, setBadFields] = useState<string[]>([]);
+  const [sentTo, setSentTo] = useState("");
 
   const set = (key: keyof FormValues) => (value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
@@ -84,6 +87,7 @@ export default function RegistrationForm({ token, hotels, initial, editing = fal
       };
 
       if (response.ok && result.ok) {
+        setSentTo(values.email.trim());
         setStatus(result.updated ? "updated" : "done");
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -111,7 +115,7 @@ export default function RegistrationForm({ token, hotels, initial, editing = fal
       <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center md:p-10">
         <h2 className="text-2xl font-bold text-[#0a192f]">{t("successTitle")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-700">
-          {status === "updated" ? t("successUpdated") : t("successText")}
+          {status === "updated" ? t("successUpdated") : t("successText", { email: sentTo })}
         </p>
       </div>
     );
@@ -168,6 +172,9 @@ export default function RegistrationForm({ token, hotels, initial, editing = fal
   );
 
   return (
+    <>
+      <h2 className="text-2xl font-bold text-[#0a192f]">{heading}</h2>
+      <p className="mt-2 mb-8 max-w-2xl text-base leading-relaxed text-slate-600">{intro}</p>
     <form onSubmit={onSubmit} noValidate={false} className="space-y-10">
       {editing ? (
         <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-700">
@@ -258,5 +265,6 @@ export default function RegistrationForm({ token, hotels, initial, editing = fal
         {status === "sending" ? t("sending") : editing ? t("submitUpdate") : t("submit")}
       </button>
     </form>
+    </>
   );
 }

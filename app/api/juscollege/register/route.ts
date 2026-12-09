@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { escapeHtml, oneLine } from "@/lib/emailSafe";
 import {
   createRegistration,
   dbConfigured,
@@ -15,7 +14,7 @@ import {
 } from "@/lib/juscollege/db";
 import { editCookieName } from "@/lib/juscollege/cookie";
 import { sendMail } from "@/lib/juscollege/mail";
-import { buildStudentEmail } from "@/lib/juscollege/studentEmail";
+import { buildCompanyEmail, buildStudentEmail } from "@/lib/juscollege/studentEmail";
 import { editWindowOpen, parseRegistration } from "@/lib/juscollege/validate";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
@@ -31,33 +30,11 @@ function fail(error: string, status: number, extra: Record<string, unknown> = {}
   return NextResponse.json({ ok: false, error, ...extra }, { status });
 }
 
-async function notify(ref: string, mode: "new" | "updated", d: Record<string, unknown>) {
+async function notify(ref: string, mode: "new" | "updated", d: Registration) {
   const to = process.env.JUSCOLLEGE_NOTIFY_EMAIL;
   if (!to) return;
-
-  const rows: [string, unknown][] = [
-    ["Reference", ref],
-    ["Name", `${d.first_name} ${d.last_name}`],
-    ["Email", d.email],
-    ["Phone", d.phone],
-    ["College", d.college],
-    ["Hotel", d.hotel],
-    ["Arrival", `${d.arrival_date} ${d.arrival_time} | ${d.arrival_airline} ${d.arrival_flight}`],
-    ["Departure", `${d.departure_date} ${d.departure_time} | ${d.departure_airline} ${d.departure_flight}`],
-    ["Notes", d.notes ?? ""],
-  ];
-  const title = mode === "new" ? "New JusCollege registration" : "JusCollege registration updated";
-  const html =
-    `<h2>${title}</h2>` +
-    rows.map(([k, v]) => `<p><strong>${k}:</strong> ${escapeHtml(String(v ?? ""))}</p>`).join("");
-  const text = [title, ...rows.map(([k, v]) => `${k}: ${v ?? ""}`)].join("\n");
-
-  await sendMail({
-    to: [to],
-    subject: oneLine(`${title}: ${d.first_name} ${d.last_name} (${ref})`, 200),
-    html,
-    text,
-  });
+  const mail = buildCompanyEmail({ ref, updated: mode === "updated", data: d });
+  await sendMail({ to: [to], subject: mail.subject, html: mail.html, text: mail.text });
 }
 
 /**

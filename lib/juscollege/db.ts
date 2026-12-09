@@ -207,3 +207,82 @@ export async function findScan(registrationId: number, leg: Leg): Promise<ScanRo
   );
   return rows[0] ?? null;
 }
+
+/** Reads every row of a query, a page at a time (Supabase caps one response at 1000 rows). */
+async function restAll<T>(path: string): Promise<T[]> {
+  const pageSize = 1000;
+  const out: T[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const rows = await rest<T[]>(`${path}&order=id.asc&limit=${pageSize}&offset=${offset}`);
+    out.push(...rows);
+    if (rows.length < pageSize) break;
+  }
+  return out;
+}
+
+export type PanelRow = {
+  ref: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone: string;
+  college: string;
+  hotel: string;
+  arrival_date: string;
+  arrival_time: string;
+  arrival_airline: string;
+  arrival_flight: string;
+  departure_date: string;
+  departure_time: string;
+  departure_airline: string;
+  departure_flight: string;
+  notes: string | null;
+  arrival_picked_at: string | null;
+  arrival_picked_by: string | null;
+  departure_picked_at: string | null;
+  departure_picked_by: string | null;
+};
+
+/** Everything the office panel shows: one row per registered student, plus how many links exist. */
+export async function loadPanel(): Promise<{ rows: PanelRow[]; invitesTotal: number }> {
+  const [registrations, invites, scans] = await Promise.all([
+    restAll<StoredRegistration>("jc_registrations?select=*"),
+    restAll<{ id: number; ref: string }>("jc_invites?select=id,ref"),
+    restAll<{ registration_id: number; leg: Leg; scanned_at: string; scanned_by: string | null }>(
+      "jc_scans?select=id,registration_id,leg,scanned_at,scanned_by",
+    ),
+  ]);
+
+  const refById = new Map(invites.map((i) => [i.id, i.ref]));
+  const scanKey = (id: number, leg: Leg) => `${id}:${leg}`;
+  const scanBy = new Map(scans.map((s) => [scanKey(s.registration_id, s.leg), s]));
+
+  const rows = registrations.map((r): PanelRow => {
+    const arrival = scanBy.get(scanKey(r.id, "arrival"));
+    const departure = scanBy.get(scanKey(r.id, "departure"));
+    return {
+      ref: refById.get(r.invite_id) ?? "",
+      first_name: r.first_name,
+      last_name: r.last_name,
+      email: r.email,
+      phone: r.phone,
+      college: r.college,
+      hotel: r.hotel,
+      arrival_date: r.arrival_date,
+      arrival_time: r.arrival_time,
+      arrival_airline: r.arrival_airline,
+      arrival_flight: r.arrival_flight,
+      departure_date: r.departure_date,
+      departure_time: r.departure_time,
+      departure_airline: r.departure_airline,
+      departure_flight: r.departure_flight,
+      notes: r.notes,
+      arrival_picked_at: arrival?.scanned_at ?? null,
+      arrival_picked_by: arrival?.scanned_by ?? null,
+      departure_picked_at: departure?.scanned_at ?? null,
+      departure_picked_by: departure?.scanned_by ?? null,
+    };
+  });
+
+  return { rows, invitesTotal: invites.length };
+}

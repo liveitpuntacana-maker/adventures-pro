@@ -142,6 +142,9 @@ export default async function JusCollegeScanPage({ params, searchParams }: PageP
           isToday={r.arrival_date === today}
           usedAt={used("arrival") ? stamp(used("arrival") as string) : null}
           usedBy={usedBy("arrival")}
+          studentName={`${r.first_name} ${r.last_name}`}
+          legDay={day(r.arrival_date)}
+          todayDay={day(today)}
         />
         <LegConfirm
           token={token as string}
@@ -151,6 +154,9 @@ export default async function JusCollegeScanPage({ params, searchParams }: PageP
           isToday={r.departure_date === today}
           usedAt={used("departure") ? stamp(used("departure") as string) : null}
           usedBy={usedBy("departure")}
+          studentName={`${r.first_name} ${r.last_name}`}
+          legDay={day(r.departure_date)}
+          todayDay={day(today)}
         />
       </div>
     </div>
