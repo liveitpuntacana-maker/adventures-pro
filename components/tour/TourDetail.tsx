@@ -479,7 +479,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 >
                   <Image
                     src={urlFor(image).width(1200).height(900).fit("crop").url()}
-                    alt={`${tour.title} — ${index + 1}`}
+                    alt={`${tour.title} (${index + 1})`}
                     fill
                     className="object-cover"
                     sizes="100vw"
@@ -503,7 +503,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 <div key={image._key} className="relative h-full w-full">
                   <Image
                     src={urlFor(image).width(1600).height(1000).fit("crop").url()}
-                    alt={`${tour.title} — ${index + 1}`}
+                    alt={`${tour.title} (${index + 1})`}
                     fill
                     className="object-cover"
                     sizes="(max-width: 768px) 100vw, 33vw"
@@ -536,7 +536,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                   <div key={image._key} className="relative h-64 w-full md:h-80">
                     <Image
                       src={urlFor(image).width(2000).height(1400).fit("crop").url()}
-                      alt={`${tour.title} — ${index + 1}`}
+                      alt={`${tour.title} (${index + 1})`}
                       fill
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, 50vw"
@@ -589,7 +589,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                       >
                         <h3 className="text-xl font-semibold tracking-tight text-slate-900 md:text-2xl">
                           {ref?.title
-                            ? `${day.dayLabel} — ${ref.title}`
+                            ? `${day.dayLabel}: ${ref.title}`
                             : day.dayLabel}
                         </h3>
                         {ref?.duration ? (

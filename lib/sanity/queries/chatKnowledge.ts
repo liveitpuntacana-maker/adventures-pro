@@ -106,7 +106,7 @@ function officialFaqs(): ChatKnowledgeFaq[] {
     {
       question: "How do I receive confirmation and pickup details?",
       answer:
-        "After booking you receive a confirmation email with a confirmation number and pickup details. Provide an accurate hotel name. For condos/private stays, email the exact location after booking — missing location can cause a missed pickup treated as a no-show.",
+        "After booking you receive a confirmation email with a confirmation number and pickup details. Provide an accurate hotel name. For condos/private stays, email the exact location after booking. A missing location can cause a missed pickup treated as a no-show.",
     },
     {
       question: "Is transportation included?",

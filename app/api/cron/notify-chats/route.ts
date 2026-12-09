@@ -69,8 +69,8 @@ function buildHtml(session: ChatSession): string {
   const meta = [
     ...contactRows,
     ["Idioma", (session.locale ?? "").toUpperCase()],
-    ["Página", session.currentPath ?? "—"],
-    ["Tour de esa página", session.pageTourTitle ?? "—"],
+    ["Página", session.currentPath ?? "Sin dato"],
+    ["Tour de esa página", session.pageTourTitle ?? "Sin dato"],
     ["Mensajes", String(session.messageCount ?? 0)],
     ["Última actividad", when],
   ]
@@ -152,8 +152,8 @@ export async function GET(request: NextRequest) {
           from,
           to: RECIPIENTS,
           subject: session.visitorName
-            ? `Chat IA — ${session.visitorName}`
-            : `Chat IA — ${firstQuestion(session.transcript ?? "")}`,
+            ? `Chat IA: ${session.visitorName}`
+            : `Chat IA: ${firstQuestion(session.transcript ?? "")}`,
           html: buildHtml(session),
         }),
       });

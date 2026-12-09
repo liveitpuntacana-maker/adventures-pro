@@ -95,7 +95,7 @@ export const STATIC_PATHS = [
   "/faqs",
   // Indexable landing for the Burrows tour; it was missing from the sitemap.
   "/tournee-burrows",
-  // Planning landing for couples and groups; English copy only.
+  // Planning landing for couples and groups, in the three languages.
   "/arrive-before-you-arrive",
 ] as const;
 

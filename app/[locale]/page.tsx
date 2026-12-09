@@ -169,8 +169,8 @@ export default async function Home({ params }: HomePageProps) {
           image.alt?.trim() ||
           describedAlt(image.url!) ||
           (index === 0
-            ? `${t("home.title")} — Adventures Finder`
-            : `${t("home.title")} — ${index + 1}`),
+            ? `${t("home.title")}, Adventures Finder`
+            : `${t("home.title")} (${index + 1})`),
       })) ?? [];
 
   return (

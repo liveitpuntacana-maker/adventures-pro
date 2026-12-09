@@ -26,7 +26,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
         {
           question: "Do I need to know how to swim for a water tour in Punta Cana?",
           answer:
-            "Not for most of them. Life jackets are provided on every boat and the natural pool is waist to chest deep. For open-water snorkelling stops, being comfortable floating with a vest is enough — the guides stay in the water with the group.",
+            "Not for most of them. Life jackets are provided on every boat and the natural pool is waist to chest deep. For open-water snorkelling stops, being comfortable floating with a vest is enough. The guides stay in the water with the group.",
         },
         {
           question: "What is the best time of year for boat tours in Punta Cana?",
@@ -93,12 +93,12 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
       intro:
         "Inland from the resorts, the east of the Dominican Republic is sugar cane, cacao farms, caves and red-dirt tracks. Land tours in Punta Cana cover buggy and ATV rides to Macao beach, horseback riding, zip lines, and cultural stops at local ranches and cigar workshops.",
       detail:
-        "These are the driest and dustiest tours we run, so wear closed shoes and clothes you don't mind ruining — the red dust of the buggy trails does not wash out easily. Half-day departures leave morning and afternoon, and most have no swimming involved, which makes them a good pick for non-swimmers and families.",
+        "These are the driest and dustiest tours we run, so wear closed shoes and clothes you don't mind ruining, because the red dust of the buggy trails does not wash out easily. Half-day departures leave morning and afternoon, and most have no swimming involved, which makes them a good pick for non-swimmers and families.",
       faqs: [
         {
           question: "Do I need a driving licence for a buggy tour?",
           answer:
-            "To drive your own buggy, yes — bring a valid licence. Passengers do not need one, and couples or families often share a buggy so one person drives and the rest ride along.",
+            "To drive your own buggy, yes, but bring a valid licence. Passengers do not need one, and couples or families often share a buggy so one person drives and the rest ride along.",
         },
         {
           question: "Are land tours suitable for children?",
@@ -163,7 +163,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
   "combo-tours": {
     en: {
       intro:
-        "Combo tours pair two experiences in a single day with one pickup and one price — typically a land activity in the morning and water in the afternoon, or a beach day paired with a cultural stop.",
+        "Combo tours pair two experiences in a single day with one pickup and one price, typically a land activity in the morning and water in the afternoon, or a beach day paired with a cultural stop.",
       detail:
         "They are the most efficient way to see more of the east coast if your stay is short, and they work out cheaper than booking each activity separately. Days run long, usually eight to ten hours door to door, so they suit travellers who would rather fill one day completely than spread activities across several.",
       faqs: [
@@ -180,7 +180,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
         {
           question: "Can I book the two activities on separate days instead?",
           answer:
-            "Yes — each activity is also sold on its own. The combo is priced lower than the two separate tours, so book separately only if you prefer a lighter schedule.",
+            "Yes, each activity is also sold on its own. The combo is priced lower than the two separate tours, so book separately only if you prefer a lighter schedule.",
         },
       ],
     },
@@ -237,7 +237,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
       intro:
         "Private tours run with your group only: your own vehicle, your own guide, and a schedule you set. No other travellers, no waiting for a full bus, and pickup at the time that suits you.",
       detail:
-        "They cost more per person than a shared departure but make sense for families with small children, travellers with limited mobility, photographers who need time at each stop, and anyone celebrating something. Itineraries can be adjusted before or during the day — tell us what matters and we build the route around it.",
+        "They cost more per person than a shared departure but make sense for families with small children, travellers with limited mobility, photographers who need time at each stop, and anyone celebrating something. Itineraries can be adjusted before or during the day. Tell us what matters and we build the route around it.",
       faqs: [
         {
           question: "How much does a private tour cost in Punta Cana?",
@@ -309,7 +309,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
       intro:
         "The east coast holds some of the best-known courses in the Caribbean, several of them designed along the cliffs and the shoreline. Our golf packages cover tee times, transfers from your hotel and, where needed, club rental.",
       detail:
-        "Morning tee times are the norm — the wind picks up after midday and the heat is heaviest in the afternoon. Book ahead in high season, from December to April, when the courses closest to Punta Cana and Cap Cana fill up weeks in advance.",
+        "Morning tee times are the norm, since the wind picks up after midday and the heat is heaviest in the afternoon. Book ahead in high season, from December to April, when the courses closest to Punta Cana and Cap Cana fill up weeks in advance.",
       faqs: [
         {
           question: "Are transfers to the golf course included?",
@@ -451,7 +451,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
       intro:
         "Multi-day tours leave the east coast behind and reach the parts of the Dominican Republic that don't fit into a day trip: the whale bay and waterfalls of Samaná, the mountains around Jarabacoa, and the colonial centre of Santo Domingo.",
       detail:
-        "Overnight stays, meals and all ground transport are arranged, so the only thing you carry is a small bag. Distances are real — four to six hours of driving on some legs — which is exactly why these places stay quieter than the beaches near the resorts.",
+        "Overnight stays, meals and all ground transport are arranged, so the only thing you carry is a small bag. Distances are real (four to six hours of driving on some legs), which is exactly why these places stay quieter than the beaches near the resorts.",
       faqs: [
         {
           question: "Is accommodation included in multi-day tours?",
@@ -474,7 +474,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
       intro:
         "Los tours de varios días dejan atrás la costa este y llegan a las zonas de República Dominicana que no caben en una excursión de un día: la bahía de las ballenas y los saltos de Samaná, la montaña de Jarabacoa y el centro colonial de Santo Domingo.",
       detail:
-        "Las noches de hotel, las comidas y todo el transporte terrestre van organizados, así que lo único que cargas es una mochila pequeña. Las distancias son reales —entre cuatro y seis horas de carretera en algunos tramos— y justamente por eso estos lugares siguen siendo más tranquilos que las playas cercanas a los resorts.",
+        "Las noches de hotel, las comidas y todo el transporte terrestre van organizados, así que lo único que cargas es una mochila pequeña. Las distancias son reales (entre cuatro y seis horas de carretera en algunos tramos) y justamente por eso estos lugares siguen siendo más tranquilos que las playas cercanas a los resorts.",
       faqs: [
         {
           question: "¿El alojamiento está incluido?",
@@ -497,7 +497,7 @@ const CATEGORY_INTRO: Record<string, LocalizedIntro> = {
       intro:
         "Les excursions de plusieurs jours laissent derrière la côte est et atteignent les régions de la République dominicaine qui ne tiennent pas dans une journée : la baie des baleines et les cascades de Samaná, les montagnes de Jarabacoa et le centre colonial de Saint-Domingue.",
       detail:
-        "Les nuitées, les repas et tout le transport terrestre sont organisés; vous ne portez qu'un petit sac. Les distances sont réelles — quatre à six heures de route sur certains trajets — et c'est précisément pourquoi ces lieux restent plus tranquilles que les plages près des complexes.",
+        "Les nuitées, les repas et tout le transport terrestre sont organisés; vous ne portez qu'un petit sac. Les distances sont réelles (quatre à six heures de route sur certains trajets) et c'est précisément pourquoi ces lieux restent plus tranquilles que les plages près des complexes.",
       faqs: [
         {
           question: "L'hébergement est-il inclus?",
@@ -641,7 +641,7 @@ const DESTINATION_INTRO: Record<string, LocalizedIntro> = {
   "santo-domingo": {
     en: {
       intro:
-        "Santo Domingo holds the oldest continuously inhabited European settlement in the Americas. The Zona Colonial — its cathedral, the Alcázar de Colón and Calle Las Damas — is a UNESCO World Heritage site you can walk end to end in an afternoon.",
+        "Santo Domingo holds the oldest continuously inhabited European settlement in the Americas. The Zona Colonial (its cathedral, the Alcázar de Colón and Calle Las Damas) is a UNESCO World Heritage site you can walk end to end in an afternoon.",
       detail:
         "It is a three-hour drive west from Punta Cana, and day tours combine the colonial centre with the Malecón and lunch in the old town. Wear comfortable shoes: the streets are cobbled and the tour is mostly on foot.",
       faqs: [
@@ -659,7 +659,7 @@ const DESTINATION_INTRO: Record<string, LocalizedIntro> = {
     },
     es: {
       intro:
-        "Santo Domingo alberga el asentamiento europeo habitado de forma continua más antiguo de América. La Zona Colonial —su catedral, el Alcázar de Colón y la Calle Las Damas— es Patrimonio de la Humanidad de la UNESCO y se recorre entera a pie en una tarde.",
+        "Santo Domingo alberga el asentamiento europeo habitado de forma continua más antiguo de América. La Zona Colonial (su catedral, el Alcázar de Colón y la Calle Las Damas) es Patrimonio de la Humanidad de la UNESCO y se recorre entera a pie en una tarde.",
       detail:
         "Está a tres horas en coche al oeste de Punta Cana, y los tours de un día combinan el centro colonial con el Malecón y el almuerzo en la ciudad vieja. Lleva calzado cómodo: las calles son empedradas y el recorrido es sobre todo a pie.",
       faqs: [
@@ -677,7 +677,7 @@ const DESTINATION_INTRO: Record<string, LocalizedIntro> = {
     },
     "fr-ca": {
       intro:
-        "Saint-Domingue abrite le plus ancien établissement européen habité sans interruption des Amériques. La Zone coloniale — sa cathédrale, l'Alcázar de Colón et la Calle Las Damas — est inscrite au patrimoine mondial de l'UNESCO.",
+        "Saint-Domingue abrite le plus ancien établissement européen habité sans interruption des Amériques. La Zone coloniale (sa cathédrale, l'Alcázar de Colón et la Calle Las Damas) est inscrite au patrimoine mondial de l'UNESCO.",
       detail:
         "C'est à trois heures de route à l'ouest de Punta Cana, et les excursions d'une journée combinent le centre colonial, le Malecón et le dîner dans la vieille ville. Portez des chaussures confortables : les rues sont pavées.",
       faqs: [

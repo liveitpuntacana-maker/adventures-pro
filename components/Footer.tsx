@@ -20,9 +20,9 @@ const FOOTER_WHATSAPP_URL = getUniversalWhatsAppUrl(
 // SVG with no scripts; the badge service supports en / es / fr.
 const TOURIST_BADGE_HREF = "https://tourist.com/p/112918?s=website";
 const TOURIST_BADGE_ALT: Record<string, string> = {
-  en: "Tourist Friendly – up to 5% off with Tourist Card",
-  es: "Tourist Friendly – hasta 5% de descuento con la Tourist Card",
-  fr: "Tourist Friendly – jusqu'à 5 % de réduction avec la Tourist Card",
+  en: "Tourist Friendly: up to 5% off with Tourist Card",
+  es: "Tourist Friendly: hasta 5% de descuento con la Tourist Card",
+  fr: "Tourist Friendly: jusqu'à 5 % de réduction avec la Tourist Card",
 };
 
 function touristBadgeLang(locale: string): "en" | "es" | "fr" {

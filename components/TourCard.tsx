@@ -133,7 +133,7 @@ export default function TourCard({ tour, bookNowClassName, compactOnMobile = fal
             More Info
             {/* Same words on every card made the links indistinguishable out of
                 context; screen readers and crawlers now get the tour name too. */}
-            <span className="sr-only"> — {tour.title}</span>
+            <span className="sr-only">, {tour.title}</span>
           </Link>
         </div>
       </div>

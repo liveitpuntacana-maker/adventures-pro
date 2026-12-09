@@ -93,7 +93,7 @@ function copyForLocale(locale: AppLocale): UiCopy {
         leadAskName:
           "¡Hola! Soy el Asistente de Reservas de Adventures Finder 👋 Antes de empezar, ¿cómo te llamas?",
         leadAskEmail: "¡Gracias, {name}! ¿Y tu correo, por si la conversación se corta?",
-        leadEmailRetry: "Ese correo no parece válido — ¿lo escribes de nuevo?",
+        leadEmailRetry: "Ese correo no parece válido. ¿Lo escribes de nuevo?",
         leadEmailGiveUp: "Sin problema, sigamos sin correo. ¿En qué te ayudo?",
         namePlaceholder: "Tu nombre",
         emailPlaceholder: "Tu correo",
@@ -112,7 +112,7 @@ function copyForLocale(locale: AppLocale): UiCopy {
         send: "Envoyer",
         thinking: "Réflexion…",
         welcome:
-          "Bonjour! Je suis l'Assistant de Réservation d'Adventures Finder. Excursion, transfert ou réservation — comment puis-je vous aider?",
+          "Bonjour! Je suis l'Assistant de Réservation d'Adventures Finder. Excursion, transfert ou réservation? Comment puis-je vous aider?",
         whatsappCta: "Continuer sur WhatsApp",
         whatsappHint:
           "Notre équipe vous répond sur WhatsApp au +1 849 570 0202.",
@@ -123,7 +123,7 @@ function copyForLocale(locale: AppLocale): UiCopy {
         leadAskName:
           "Bonjour! Je suis l'Assistant de Réservation d'Adventures Finder 👋 Avant de commencer, quel est votre nom?",
         leadAskEmail: "Merci, {name}! Et votre courriel, au cas où la conversation serait interrompue?",
-        leadEmailRetry: "Ce courriel ne semble pas valide — pouvez-vous le réécrire?",
+        leadEmailRetry: "Ce courriel ne semble pas valide. Pouvez-vous le réécrire?",
         leadEmailGiveUp: "Pas de problème, continuons sans courriel. Comment puis-je vous aider?",
         namePlaceholder: "Votre nom",
         emailPlaceholder: "Votre courriel",
@@ -131,7 +131,7 @@ function copyForLocale(locale: AppLocale): UiCopy {
         leadConfirmYes: "Oui, c'est mon nom",
         leadConfirmRetype: "Le réécrire",
         leadAskNameAgain: "Bien sûr, allez-y.",
-        leadReadyToHelp: "Parfait, merci! Excursion, transfert ou réservation — comment puis-je vous aider?",
+        leadReadyToHelp: "Parfait, merci! Excursion, transfert ou réservation? Comment puis-je vous aider?",
       };
     case "en":
     default:
@@ -153,7 +153,7 @@ function copyForLocale(locale: AppLocale): UiCopy {
         leadAskName:
           "Hi! I'm the Adventures Finder Booking Assistant 👋 Before we start, what's your name?",
         leadAskEmail: "Thanks, {name}! And your email, in case we get disconnected?",
-        leadEmailRetry: "That email doesn't look right — mind typing it again?",
+        leadEmailRetry: "That email doesn't look right. Mind typing it again?",
         leadEmailGiveUp: "No problem, let's continue without it. How can I help?",
         namePlaceholder: "Your name",
         leadConfirmName: "Is \"{name}\" your name, or would you rather type it again?",
