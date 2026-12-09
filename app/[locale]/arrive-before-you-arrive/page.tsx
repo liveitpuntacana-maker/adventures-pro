@@ -124,25 +124,30 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
           className="object-cover object-center"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-[#081031]/95 via-[#081031]/80 to-[#081031]/55" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081031] via-[#081031]/90 to-[#081031]/30 max-md:bg-[#081031]/90" />
         <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24 lg:py-28">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f58220] sm:text-sm">
-            {t("eyebrow")}
-          </p>
-          <h1 className="mt-4 max-w-3xl text-balance text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-            {t("title")}
-            <span className="mt-2 block text-2xl font-semibold text-white/90 sm:text-3xl lg:text-4xl">
+          <div className="max-w-2xl">
+            <p className="inline-block rounded-xl border border-[#f58220]/60 bg-[#f58220]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#ffb36b] sm:text-xs">
+              {t("eyebrow")}
+            </p>
+            <h1 className="mt-6 text-balance text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {t("title")}
+            </h1>
+            <p className="mt-4 bg-gradient-to-r from-[#f58220] via-[#fb4f6f] to-[#f57b8b] bg-clip-text text-xl font-bold uppercase tracking-wide text-transparent sm:text-2xl">
               {t("subtitle")}
-            </span>
-          </h1>
-          <div className="mt-7 max-w-2xl space-y-4 text-base leading-relaxed text-white/90 sm:text-lg">
-            <p className="font-semibold text-white">{t("intro1")}</p>
-            <p>{t("intro2")}</p>
-            <p>{t("intro3")}</p>
-          </div>
-          <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center">
-            <PlanButton href={planUrl} label={t("cta")} source="arrive_hero_plan" />
-            <p className="text-sm leading-relaxed text-white/80 sm:max-w-xs">
+            </p>
+            <div aria-hidden="true" className="mt-7 h-1 w-20 rounded-full bg-gradient-to-r from-[#f58220] to-[#f57b8b]" />
+            <p className="mt-7 text-xl font-semibold leading-snug text-white sm:text-2xl">
+              {t("intro1")}
+            </p>
+            <div className="mt-5 space-y-3 border-l-2 border-white/25 pl-5 text-base leading-relaxed text-white/80">
+              <p>{t("intro2")}</p>
+              <p>{t("intro3")}</p>
+            </div>
+            <div className="mt-9">
+              <PlanButton href={planUrl} label={t("cta")} source="arrive_hero_plan" />
+            </div>
+            <p className="mt-8 border-t border-white/15 pt-5 text-sm leading-relaxed text-white/70">
               {t("businessPrompt")}{" "}
               <Link
                 href="/contact"
