@@ -10,7 +10,7 @@ import { isStaffCookie, STAFF_COOKIE } from "@/lib/juscollege/staff";
 /**
  * Where the QR in the confirmation email points.
  *
- * For anyone without the staff cookie it shows a neutral message and nothing
+ * For anyone without the staff cookie it shows a neutral message (in the page language) and nothing
  * else, and opening it never uses up the code. Only the airport team, after
  * entering the PIN, sees the student and can confirm a pickup.
  */
@@ -26,7 +26,6 @@ export const metadata: Metadata = {
 };
 
 const TIME_ZONE = "America/Santo_Domingo";
-const LOCALES: AppLocale[] = ["en", "es", "fr-ca"];
 const INTL: Record<string, string> = { en: "en-US", es: "es-DO", "fr-ca": "fr-FR" };
 
 function todayInResort() {
@@ -44,19 +43,12 @@ export default async function JusCollegeScanPage({ params, searchParams }: PageP
 
   // Visitors: the same short message in the three languages, no data.
   if (!isStaff) {
-    const messages = await Promise.all(
-      LOCALES.map((l) => getTranslations({ locale: l, namespace: "JusCollegeStaff" })),
-    );
     const t = await getTranslations({ locale, namespace: "JusCollegeStaff" });
     return (
       <div className="mx-auto max-w-md px-5 py-14 text-center">
-        <div className="space-y-6">
-          {messages.map((m, i) => (
-            <div key={LOCALES[i]}>
-              <h1 className="text-xl font-bold text-[#0a192f]">{m("neutralTitle")}</h1>
-              <p className="mt-1 text-sm text-slate-600">{m("neutralText")}</p>
-            </div>
-          ))}
+        <div>
+          <h1 className="text-xl font-bold text-[#0a192f]">{t("neutralTitle")}</h1>
+          <p className="mt-1 text-sm text-slate-600">{t("neutralText")}</p>
         </div>
         <div className="mt-12 border-t border-slate-200 pt-8">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{t("staffAccess")}</h2>

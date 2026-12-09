@@ -3,9 +3,9 @@ import { escapeHtml, oneLine } from "@/lib/emailSafe";
 import { SITE_URL } from "@/lib/seo";
 import type { Registration } from "./db";
 
-/** Where the QR points. Spanish interface because the airport team reads it. */
+/** Where the QR points. English first, because the students are from the US; the page has the usual language switcher. */
 export function scanUrl(qrToken: string) {
-  return `${SITE_URL}/es/juscollege-scan?c=${qrToken}`;
+  return `${SITE_URL}/en/juscollege-scan?c=${qrToken}`;
 }
 
 export function qrImageUrl(qrToken: string) {
