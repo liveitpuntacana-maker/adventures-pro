@@ -10,15 +10,16 @@ export type ExportInput = {
   count: string;
   filters: string;
   sheet: string;
-  pending: string;
+  pendingArrival: string;
+  pendingDeparture: string;
   formatDay: (iso: string) => string;
   formatStamp: (iso: string) => string;
   pickedLabel: (who: string | null, when: string) => string;
   fileDate: string;
 };
 
-function pickup(at: string | null, by: string | null, input: ExportInput) {
-  return at ? input.pickedLabel(by, input.formatStamp(at)) : input.pending;
+function pickup(at: string | null, by: string | null, pending: string, input: ExportInput) {
+  return at ? input.pickedLabel(by, input.formatStamp(at)) : pending;
 }
 
 function download(blob: Blob, name: string) {
@@ -61,8 +62,8 @@ export async function downloadPdf(input: ExportInput) {
       `${r.arrival_airline}\n${r.arrival_flight}`,
       `${input.formatDay(r.departure_date)}\n${r.departure_time}`,
       `${r.departure_airline}\n${r.departure_flight}`,
-      pickup(r.arrival_picked_at, r.arrival_picked_by, input),
-      pickup(r.departure_picked_at, r.departure_picked_by, input),
+      pickup(r.arrival_picked_at, r.arrival_picked_by, input.pendingArrival, input),
+      pickup(r.departure_picked_at, r.departure_picked_by, input.pendingDeparture, input),
     ]),
     styles: { fontSize: 7.5, cellPadding: 3, overflow: "linebreak", valign: "top" },
     headStyles: { fillColor: [10, 25, 47], textColor: 255, fontSize: 7.5 },
@@ -107,8 +108,8 @@ export async function downloadExcel(input: ExportInput) {
       `${r.arrival_airline} ${r.arrival_flight}`,
       `${r.departure_date} ${r.departure_time}`,
       `${r.departure_airline} ${r.departure_flight}`,
-      pickup(r.arrival_picked_at, r.arrival_picked_by, input),
-      pickup(r.departure_picked_at, r.departure_picked_by, input),
+      pickup(r.arrival_picked_at, r.arrival_picked_by, input.pendingArrival, input),
+      pickup(r.departure_picked_at, r.departure_picked_by, input.pendingDeparture, input),
       r.notes ?? "",
     ]);
   }

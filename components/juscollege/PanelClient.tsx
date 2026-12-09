@@ -222,7 +222,8 @@ export default function PanelClient() {
         count: t("pdfCount", { count: visible.length }),
         filters: filterSummary(),
         sheet: t("sheet"),
-        pending: t("pending"),
+        pendingArrival: t("pendingArrival"),
+        pendingDeparture: t("pendingDeparture"),
         formatDay,
         formatStamp,
         pickedLabel,
@@ -388,14 +389,14 @@ export default function PanelClient() {
                   {r.arrival_picked_at ? (
                     <span className="font-semibold text-emerald-700">{pickedLabel(r.arrival_picked_by, formatStamp(r.arrival_picked_at))}</span>
                   ) : (
-                    <span className="text-slate-500">{t("pending")}</span>
+                    <span className="text-slate-500">{t("pendingArrival")}</span>
                   )}
                 </td>
                 <td className="px-3 py-2.5">
                   {r.departure_picked_at ? (
                     <span className="font-semibold text-emerald-700">{pickedLabel(r.departure_picked_by, formatStamp(r.departure_picked_at))}</span>
                   ) : (
-                    <span className="text-slate-500">{t("pending")}</span>
+                    <span className="text-slate-500">{t("pendingDeparture")}</span>
                   )}
                 </td>
               </tr>
