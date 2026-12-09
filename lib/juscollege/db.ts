@@ -34,7 +34,13 @@ export type StoredRegistration = Registration & {
   locale: string;
 };
 
+export type StoredRegistrationWithQr = StoredRegistration & { qr_token: string };
+
 export type Invite = { id: number; ref: string };
+
+export type Leg = "arrival" | "departure";
+
+export type ScanRow = { leg: Leg; scanned_at: string };
 
 function config() {
   const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
@@ -117,8 +123,8 @@ export async function findInvite(token: string): Promise<Invite | null> {
   return rows[0] ?? null;
 }
 
-export async function findRegistration(inviteId: number): Promise<StoredRegistration | null> {
-  const rows = await rest<StoredRegistration[]>(
+export async function findRegistration(inviteId: number): Promise<StoredRegistrationWithQr | null> {
+  const rows = await rest<StoredRegistrationWithQr[]>(
     `jc_registrations?invite_id=eq.${inviteId}&select=*&limit=1`,
   );
   return rows[0] ?? null;
@@ -127,23 +133,26 @@ export async function findRegistration(inviteId: number): Promise<StoredRegistra
 /**
  * Inserts the registration. The table's UNIQUE(invite_id) makes this the
  * single-use gate: if two people submit the same link at once, the database lets
- * exactly one through and the other gets `false`.
+ * exactly one through and the other gets `null`. On success returns the QR code
+ * the database generated for this registration.
  */
 export async function createRegistration(
   inviteId: number,
   editKeyHash: string,
   locale: string,
   data: Registration,
-): Promise<boolean> {
+): Promise<{ qrToken: string } | null> {
   try {
-    await rest("jc_registrations", {
+    const rows = await rest<{ qr_token: string }[]>("jc_registrations?select=qr_token", {
       method: "POST",
-      prefer: "return=minimal",
+      prefer: "return=representation",
       body: JSON.stringify({ invite_id: inviteId, edit_key_hash: editKeyHash, locale, ...data }),
     });
-    return true;
+    const qrToken = rows?.[0]?.qr_token;
+    if (!qrToken) throw new DbError("Registration saved without a QR code.", 500);
+    return { qrToken };
   } catch (error) {
-    if (error instanceof DbError && (error.code === "23505" || error.status === 409)) return false;
+    if (error instanceof DbError && (error.code === "23505" || error.status === 409)) return null;
     throw error;
   }
 }
@@ -154,4 +163,47 @@ export async function updateRegistration(inviteId: number, data: Registration): 
     prefer: "return=minimal",
     body: JSON.stringify({ ...data, updated_at: new Date().toISOString() }),
   });
+}
+
+/** Airport side: look a registration up by the code in its QR. */
+export async function findRegistrationByQr(
+  qrToken: string,
+): Promise<{ registration: StoredRegistrationWithQr; ref: string; scans: ScanRow[] } | null> {
+  const rows = await rest<StoredRegistrationWithQr[]>(
+    `jc_registrations?qr_token=eq.${encodeURIComponent(qrToken)}&select=*&limit=1`,
+  );
+  const registration = rows[0];
+  if (!registration) return null;
+
+  const [invites, scans] = await Promise.all([
+    rest<{ ref: string }[]>(`jc_invites?id=eq.${registration.invite_id}&select=ref&limit=1`),
+    rest<ScanRow[]>(`jc_scans?registration_id=eq.${registration.id}&select=leg,scanned_at`),
+  ]);
+  return { registration, ref: invites[0]?.ref ?? "", scans };
+}
+
+/**
+ * Marks one leg (arrival or departure) as picked up. UNIQUE(registration_id, leg)
+ * makes this the single-use lock: the second attempt, even a simultaneous one,
+ * gets `null` and the caller reads back when the first one happened.
+ */
+export async function recordScan(registrationId: number, leg: Leg): Promise<ScanRow | null> {
+  try {
+    const rows = await rest<ScanRow[]>("jc_scans?select=leg,scanned_at", {
+      method: "POST",
+      prefer: "return=representation",
+      body: JSON.stringify({ registration_id: registrationId, leg }),
+    });
+    return rows[0] ?? null;
+  } catch (error) {
+    if (error instanceof DbError && (error.code === "23505" || error.status === 409)) return null;
+    throw error;
+  }
+}
+
+export async function findScan(registrationId: number, leg: Leg): Promise<ScanRow | null> {
+  const rows = await rest<ScanRow[]>(
+    `jc_scans?registration_id=eq.${registrationId}&leg=eq.${leg}&select=leg,scanned_at&limit=1`,
+  );
+  return rows[0] ?? null;
 }

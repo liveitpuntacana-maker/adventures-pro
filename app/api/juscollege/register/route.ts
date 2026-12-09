@@ -11,8 +11,11 @@ import {
   newSecret,
   sameHash,
   updateRegistration,
+  type Registration,
 } from "@/lib/juscollege/db";
 import { editCookieName } from "@/lib/juscollege/cookie";
+import { sendMail } from "@/lib/juscollege/mail";
+import { buildStudentEmail } from "@/lib/juscollege/studentEmail";
 import { editWindowOpen, parseRegistration } from "@/lib/juscollege/validate";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
@@ -30,9 +33,7 @@ function fail(error: string, status: number, extra: Record<string, unknown> = {}
 
 async function notify(ref: string, mode: "new" | "updated", d: Record<string, unknown>) {
   const to = process.env.JUSCOLLEGE_NOTIFY_EMAIL;
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM;
-  if (!to || !apiKey || !from) return;
+  if (!to) return;
 
   const rows: [string, unknown][] = [
     ["Reference", ref],
@@ -51,20 +52,38 @@ async function notify(ref: string, mode: "new" | "updated", d: Record<string, un
     rows.map(([k, v]) => `<p><strong>${k}:</strong> ${escapeHtml(String(v ?? ""))}</p>`).join("");
   const text = [title, ...rows.map(([k, v]) => `${k}: ${v ?? ""}`)].join("\n");
 
+  await sendMail({
+    to: [to],
+    subject: oneLine(`${title}: ${d.first_name} ${d.last_name} (${ref})`, 200),
+    html,
+    text,
+  });
+}
+
+/**
+ * Confirmation to the student, with their QR code. It only goes out when
+ * JUSCOLLEGE_SEND_STUDENT_EMAIL is "true", so nothing reaches a real inbox
+ * until that switch is turned on in Vercel.
+ */
+async function confirmToStudent(input: {
+  locale: string;
+  data: Registration;
+  ref: string;
+  qrToken: string;
+  updated: boolean;
+}) {
+  if (process.env.JUSCOLLEGE_SEND_STUDENT_EMAIL !== "true") return;
   try {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: oneLine(`${title}: ${d.first_name} ${d.last_name} (${ref})`, 200),
-        html,
-        text,
-      }),
+    const mail = await buildStudentEmail(input);
+    await sendMail({
+      to: [input.data.email],
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+      replyTo: "info@adventuresfinder.com",
     });
   } catch {
-    // The registration is already saved. A failed notice must not undo it.
+    // The registration is already saved; a failed email must not undo it.
   }
 }
 
@@ -107,6 +126,13 @@ export async function POST(request: Request) {
       if (!editWindowOpen(existing.arrival_date)) return fail("locked", 409);
       await updateRegistration(invite.id, parsed.data);
       await notify(invite.ref, "updated", parsed.data);
+      await confirmToStudent({
+        locale: existing.locale,
+        data: parsed.data,
+        ref: invite.ref,
+        qrToken: existing.qr_token,
+        updated: true,
+      });
       return NextResponse.json({ ok: true, updated: true });
     }
 
@@ -122,6 +148,13 @@ export async function POST(request: Request) {
       maxAge: COOKIE_MAX_AGE,
     });
     await notify(invite.ref, "new", parsed.data);
+    await confirmToStudent({
+      locale,
+      data: parsed.data,
+      ref: invite.ref,
+      qrToken: created.qrToken,
+      updated: false,
+    });
     return NextResponse.json({ ok: true });
   } catch {
     return fail("unavailable", 503);
