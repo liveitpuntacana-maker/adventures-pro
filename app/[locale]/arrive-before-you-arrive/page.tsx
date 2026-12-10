@@ -7,10 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { getDefaultOgImage } from "@/lib/ogImage";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import {
-  ADVENTURES_WHATSAPP_PHONE,
-  getUniversalWhatsAppUrl,
-} from "@/lib/utils/whatsapp";
+import { getUniversalWhatsAppUrl } from "@/lib/utils/whatsapp";
 import { projectId } from "@/sanity/env";
 
 export const revalidate = 86400;
@@ -37,6 +34,10 @@ export async function generateMetadata({
 
 // Brand guide colours used below, taken from the approved PDF: navy #081031,
 // orange #f58220, pink #f57b8b, turquoise #28c6e6, cream #f6f1e8.
+
+/** This landing only. The rest of the site keeps its own WhatsApp number. */
+const ARRIVE_WHATSAPP_PHONE = "18498696974";
+const BUSINESS_LANDING_URL = "https://www.afdmctravel.com/en/arrive-before-you-arrive";
 
 /** Photos come from the tour galleries already in Sanity. */
 function photo(file: string, width: number, height: number) {
@@ -80,7 +81,7 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
   const t = await getTranslations({ locale, namespace: "ArriveLanding" });
   const tSeo = await getTranslations({ locale, namespace: "Seo" });
 
-  const planUrl = getUniversalWhatsAppUrl(ADVENTURES_WHATSAPP_PHONE, t("whatsapp"));
+  const planUrl = getUniversalWhatsAppUrl(ARRIVE_WHATSAPP_PHONE, t("whatsapp"));
 
   const steps = [1, 2, 3, 4, 5].map((n) => ({
     n: `0${n}`,
@@ -149,12 +150,12 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
             </div>
             <p className="mt-8 border-t border-white/15 pt-5 text-sm leading-relaxed text-white/70">
               {t("businessPrompt")}{" "}
-              <Link
-                href="/contact"
+              <a
+                href={BUSINESS_LANDING_URL}
                 className="font-semibold text-white underline decoration-[#f58220] decoration-2 underline-offset-4 hover:text-[#f58220]"
               >
                 {t("businessLink")}
-              </Link>
+              </a>
             </p>
           </div>
         </div>
