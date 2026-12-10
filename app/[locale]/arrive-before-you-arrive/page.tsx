@@ -288,6 +288,22 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
             {t("ownButton")}
           </Link>
         </div>
+        <p className="mt-6 text-center text-sm leading-relaxed text-[#2a2f45] sm:text-base">
+          <span className="font-bold text-[#081031]">{t("directContactLabel")}:</span> Terry Wheat{" "}
+          <a
+            href="tel:+18498696974"
+            className="whitespace-nowrap font-semibold text-[#081031] underline-offset-2 hover:underline"
+          >
+            +1 (849) 869-6974
+          </a>{" "}
+          <span className="text-[#2a2f45]">{t("directContactEmailLabel")}:</span>{" "}
+          <a
+            href="mailto:terry@afdmctravel.com"
+            className="font-semibold text-[#081031] underline-offset-2 hover:underline"
+          >
+            terry@afdmctravel.com
+          </a>
+        </p>
       </section>
     </div>
   );
