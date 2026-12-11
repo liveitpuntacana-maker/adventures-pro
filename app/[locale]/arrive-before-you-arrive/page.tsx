@@ -1,13 +1,12 @@
 import Image from "next/image";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import ArrivePlanButton from "@/components/arrive/ArrivePlanButton";
 import JsonLd from "@/components/JsonLd";
-import TrackedWhatsAppLink from "@/components/meta/TrackedWhatsAppLink";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { getDefaultOgImage } from "@/lib/ogImage";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
-import { getUniversalWhatsAppUrl } from "@/lib/utils/whatsapp";
 import { projectId } from "@/sanity/env";
 
 export const revalidate = 86400;
@@ -35,10 +34,6 @@ export async function generateMetadata({
 // Brand guide colours used below, taken from the approved PDF: navy #081031,
 // orange #f58220, pink #f57b8b, turquoise #28c6e6, cream #f6f1e8.
 
-/** This landing only. The rest of the site keeps its own WhatsApp number. */
-const ARRIVE_WHATSAPP_PHONE = "18498696974";
-const BUSINESS_LANDING_URL = "https://www.afdmctravel.com/en/arrive-before-you-arrive";
-
 /** Photos come from the tour galleries already in Sanity. */
 function photo(file: string, width: number, height: number) {
   return `https://cdn.sanity.io/images/${projectId}/production/${file}?w=${width}&h=${height}&fit=crop&auto=format`;
@@ -50,38 +45,13 @@ const PHOTOS = {
   wellness: photo("a97b3966b7cce42f14804941a1277c3ca6acddb8-600x400.webp", 600, 450),
   nature: photo("0943711e1973e5cf1f6f4b6e0597a838dcf83329-1200x800.jpg", 800, 600),
   water: photo("9458008247c690d0bbc66a3bb7fb85a05ebb3fde-1280x1200.jpg", 800, 600),
-  group: photo("4bc9c838723bfa785ef968257a797b3fb503ef14-1920x1080.jpg", 1600, 700),
 };
-
-function PlanButton({
-  href,
-  label,
-  source,
-  className = "",
-}: {
-  href: string;
-  label: string;
-  source: string;
-  className?: string;
-}) {
-  return (
-    <TrackedWhatsAppLink
-      href={href}
-      source={source}
-      className={`inline-flex min-h-12 items-center justify-center rounded-full bg-[#f58220] px-8 py-3 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-orange-900/20 transition hover:bg-[#e0730f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${className}`}
-    >
-      {label}
-    </TrackedWhatsAppLink>
-  );
-}
 
 export default async function ArriveBeforeYouArrivePage({ params }: ArrivePageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "ArriveLanding" });
   const tSeo = await getTranslations({ locale, namespace: "Seo" });
-
-  const planUrl = getUniversalWhatsAppUrl(ARRIVE_WHATSAPP_PHONE, t("whatsapp"));
 
   const steps = [1, 2, 3, 4, 5].map((n) => ({
     n: `0${n}`,
@@ -128,10 +98,7 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
         <div className="absolute inset-0 bg-gradient-to-r from-[#081031] via-[#081031]/90 to-[#081031]/30 max-md:bg-[#081031]/90" />
         <div className="relative mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-24 lg:py-28">
           <div className="max-w-2xl">
-            <p className="inline-block rounded-xl border border-[#f58220]/60 bg-[#f58220]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#ffb36b] sm:text-xs">
-              {t("eyebrow")}
-            </p>
-            <h1 className="mt-6 text-balance text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h1 className="text-balance text-4xl font-extrabold uppercase leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
               {t("title")}
             </h1>
             <p className="mt-4 bg-gradient-to-r from-[#f58220] via-[#fb4f6f] to-[#f57b8b] bg-clip-text text-xl font-bold uppercase tracking-wide text-transparent sm:text-2xl">
@@ -146,17 +113,8 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
               <p>{t("intro3")}</p>
             </div>
             <div className="mt-9">
-              <PlanButton href={planUrl} label={t("cta")} source="arrive_hero_plan" />
+              <ArrivePlanButton label={t("cta")} />
             </div>
-            <p className="mt-8 border-t border-white/15 pt-5 text-sm leading-relaxed text-white/70">
-              {t("businessPrompt")}{" "}
-              <a
-                href={BUSINESS_LANDING_URL}
-                className="font-semibold text-white underline decoration-[#f58220] decoration-2 underline-offset-4 hover:text-[#f58220]"
-              >
-                {t("businessLink")}
-              </a>
-            </p>
           </div>
         </div>
       </section>
@@ -241,34 +199,6 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
               <p className="mt-2 text-base leading-relaxed text-[#2a2f45]">{region.text}</p>
             </article>
           ))}
-        </div>
-      </section>
-
-      {/* Group banner */}
-      <section className="px-5 sm:px-8">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[#081031]">
-          <Image
-            src={PHOTOS.group}
-            alt={t("altGroup")}
-            fill
-            className="object-cover object-center"
-            sizes="(min-width: 1152px) 1152px, 100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#081031]/95 via-[#081031]/85 to-[#081031]/65" />
-          <div className="relative px-6 py-12 sm:px-10 md:py-16">
-            <h2 className="max-w-xl text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
-              {t("groupTitle")}
-            </h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg">
-              {t("groupText")}
-            </p>
-            <PlanButton
-              href={planUrl}
-              label={t("cta")}
-              source="arrive_group_plan"
-              className="mt-7 w-full sm:w-auto"
-            />
-          </div>
         </div>
       </section>
 

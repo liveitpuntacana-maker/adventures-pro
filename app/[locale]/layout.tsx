@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import MicrosoftClarity from "@/components/analytics/MicrosoftClarity";
 import MetaPixel from "@/components/meta/MetaPixel";
-import Navbar from "@/components/Navbar";
+import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import SiteWideAIChatLazy from "@/components/chat/SiteWideAIChatLazy";
@@ -123,7 +123,7 @@ export default async function LocaleLayout({
           ]}
         />
         <NextIntlClientProvider messages={messages}>
-          <Navbar categories={categories} destinations={destinations} />
+          <SiteHeader categories={categories} destinations={destinations} />
           {children}
           <Footer />
           <SiteWideAIChatLazy locale={locale as AppLocale} />
