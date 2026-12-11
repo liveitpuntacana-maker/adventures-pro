@@ -45,6 +45,9 @@ const PHOTOS = {
   wellness: photo("a97b3966b7cce42f14804941a1277c3ca6acddb8-600x400.webp", 600, 450),
   nature: photo("0943711e1973e5cf1f6f4b6e0597a838dcf83329-1200x800.jpg", 800, 600),
   water: photo("9458008247c690d0bbc66a3bb7fb85a05ebb3fde-1280x1200.jpg", 800, 600),
+  coast: photo("323210534e9fed48567739f0d6a790ca59a3c615-5760x3840.jpg", 800, 600),
+  highlands: photo("0943711e1973e5cf1f6f4b6e0597a838dcf83329-1200x800.jpg", 800, 600),
+  combo: photo("8a0743dfa90e440ca7c32286aed36ce6a787d6d0-1074x1074.jpg", 800, 600),
 };
 
 export default async function ArriveBeforeYouArrivePage({ params }: ArrivePageProps) {
@@ -67,9 +70,9 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
   ];
 
   const regions = [
-    { title: t("coastTitle"), text: t("coastText") },
-    { title: t("highlandsTitle"), text: t("highlandsText") },
-    { title: t("comboTitle"), text: t("comboText") },
+    { title: t("coastTitle"), text: t("coastText"), src: PHOTOS.coast, alt: t("altCoast") },
+    { title: t("highlandsTitle"), text: t("highlandsText"), src: PHOTOS.highlands, alt: t("altHighlands") },
+    { title: t("comboTitle"), text: t("comboText"), src: PHOTOS.combo, alt: t("altCombo") },
   ];
 
   return (
@@ -185,18 +188,25 @@ export default async function ArriveBeforeYouArrivePage({ params }: ArrivePagePr
         <h2 className="text-3xl font-bold tracking-tight text-[#081031] md:text-4xl">
           {t("regionsTitle")}
         </h2>
-        <div className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
           {regions.map((region) => (
             <article
               key={region.title}
-              className="group relative origin-center rounded-2xl border-t border-[#081031]/15 px-3 pb-5 pt-6 transition duration-300 ease-out hover:z-10 hover:-translate-y-2 hover:scale-105 hover:bg-white hover:shadow-xl hover:shadow-[#081031]/10 motion-reduce:transform-none motion-reduce:transition-none"
+              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
             >
-              <span
-                aria-hidden="true"
-                className="absolute -top-[2px] left-3 h-[3px] w-14 rounded-full bg-gradient-to-r from-[#28c6e6] to-[#0b86a3] transition-all duration-500 group-hover:w-[calc(100%-1.5rem)]"
-              />
-              <h3 className="text-xl font-bold text-[#081031]">{region.title}</h3>
-              <p className="mt-2 text-base leading-relaxed text-[#2a2f45]">{region.text}</p>
+              <div className="relative aspect-[4/3] w-full">
+                <Image
+                  src={region.src}
+                  alt={region.alt}
+                  fill
+                  className="object-cover"
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                />
+              </div>
+              <div className="border-t-4 border-[#28c6e6] p-5">
+                <h3 className="text-lg font-bold text-[#081031]">{region.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#2a2f45]">{region.text}</p>
+              </div>
             </article>
           ))}
         </div>

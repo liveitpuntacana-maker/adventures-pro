@@ -308,7 +308,10 @@
     "altGolf": "Campo de golf junto a la costa del Caribe en Punta Cana",
     "altWellness": "Postura de yoga sobre un muelle de madera al atardecer frente al mar",
     "altNature": "Colinas verdes y una laguna vistas desde el aire en República Dominicana",
-    "altWater": "Catamarán sobre aguas turquesa visto desde arriba"
+    "altWater": "Catamarán sobre aguas turquesa visto desde arriba",
+    "altCoast": "Playa de arena blanca con palmeras y agua turquesa en la costa dominicana",
+    "altHighlands": "Colinas verdes y una laguna en las montañas de República Dominicana",
+    "altCombo": "Vista aérea de la costa dominicana, con playa y mar"
   },
   "ArrivePlan": {
     "title": "Planifica tu viaje",

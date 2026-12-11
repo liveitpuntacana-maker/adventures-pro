@@ -310,7 +310,10 @@
     "altGolf": "Parcours de golf au bord de la côte caribéenne à Punta Cana",
     "altWellness": "Posture de yoga sur un ponton en bois au coucher du soleil face à la mer",
     "altNature": "Collines vertes et lagune vues du ciel en République dominicaine",
-    "altWater": "Catamaran sur une eau turquoise vu du ciel"
+    "altWater": "Catamaran sur une eau turquoise vu du ciel",
+    "altCoast": "Plage de sable blanc bordée de palmiers et eau turquoise sur la côte dominicaine",
+    "altHighlands": "Collines vertes et lagune dans les montagnes de la République dominicaine",
+    "altCombo": "Vue aérienne de la côte dominicaine, avec plage et mer"
   },
   "ArrivePlan": {
     "title": "Planifiez votre voyage",

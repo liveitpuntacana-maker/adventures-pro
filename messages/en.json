@@ -308,7 +308,10 @@
     "altGolf": "Golf course beside the Caribbean coast in Punta Cana",
     "altWellness": "Yoga pose on a wooden deck at sunset over the water",
     "altNature": "Green hills and a lagoon seen from above in the Dominican Republic",
-    "altWater": "Catamaran on turquoise water seen from above"
+    "altWater": "Catamaran on turquoise water seen from above",
+    "altCoast": "Palm-lined white sand beach and turquoise water on the Dominican coast",
+    "altHighlands": "Green hills and a lagoon in the mountains of the Dominican Republic",
+    "altCombo": "Aerial view of the Dominican coast, with beach and sea"
   },
   "ArrivePlan": {
     "title": "Plan your trip",
