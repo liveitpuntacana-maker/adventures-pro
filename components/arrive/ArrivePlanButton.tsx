@@ -2,13 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import {
-  ARRIVE_BUDGETS,
-  ARRIVE_HOTELS,
-  ARRIVE_PROGRAMS,
-  ARRIVE_SERVICES,
-  ARRIVE_SOURCES,
-} from "@/lib/arrivePlan";
+import { ARRIVE_BUDGETS, ARRIVE_HOTELS, ARRIVE_SERVICES, ARRIVE_SOURCES } from "@/lib/arrivePlan";
 
 const fieldClass =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-[#081031] outline-none transition focus:border-[#081031]";
@@ -49,13 +43,6 @@ export default function ArrivePlanButton({ label }: { label: string }) {
 
     const form = event.currentTarget;
     const data = new FormData(form);
-    const arrival = String(data.get("arrival") ?? "");
-    const departure = String(data.get("departure") ?? "");
-    if (departure && arrival && departure < arrival) {
-      setStatus("error");
-      setErrorMessage(t("errorDates"));
-      return;
-    }
 
     setStatus("loading");
     setErrorMessage("");
@@ -69,9 +56,7 @@ export default function ArrivePlanButton({ label }: { label: string }) {
           email: data.get("email"),
           phone: data.get("phone"),
           country: data.get("country"),
-          arrival,
-          departure,
-          program: data.get("program"),
+          travelDate: data.get("travelDate"),
           hotel: data.get("hotel"),
           budget: data.get("budget"),
           foundUs: data.get("foundUs"),
@@ -148,29 +133,9 @@ export default function ArrivePlanButton({ label }: { label: string }) {
                   {t("country")}
                   <input name="country" required autoComplete="country-name" className={fieldClass} />
                 </label>
-                <fieldset className="sm:col-span-2">
-                  <legend className="text-sm font-medium">{t("travelDates")}</legend>
-                  <div className="mt-1.5 grid gap-4 sm:grid-cols-2">
-                    <label className="block text-sm font-medium">
-                      {t("arrival")}
-                      <input name="arrival" type="date" required className={fieldClass} />
-                    </label>
-                    <label className="block text-sm font-medium">
-                      {t("departure")}
-                      <input name="departure" type="date" className={fieldClass} />
-                    </label>
-                  </div>
-                </fieldset>
                 <label className="block text-sm font-medium">
-                  {t("programType")}
-                  <select name="program" defaultValue="" className={fieldClass}>
-                    <option value="">{t("choose")}</option>
-                    {ARRIVE_PROGRAMS.map((program) => (
-                      <option key={program} value={program}>
-                        {t(`program_${program}`)}
-                      </option>
-                    ))}
-                  </select>
+                  {t("travelDate")}
+                  <input name="travelDate" type="date" required className={fieldClass} />
                 </label>
                 <label className="block text-sm font-medium">
                   {t("hotelPreference")}

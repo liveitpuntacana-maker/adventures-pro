@@ -1,11 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  arriveBudgetLabel,
-  arriveHotelLabel,
-  arriveProgramLabel,
-  arriveServiceLabel,
-  arriveSourceLabel,
-} from "@/lib/arrivePlan";
+import { arriveBudgetLabel, arriveHotelLabel, arriveServiceLabel, arriveSourceLabel } from "@/lib/arrivePlan";
 import { escapeHtml, oneLine } from "@/lib/emailSafe";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 
@@ -17,9 +11,7 @@ type ArrivePlanPayload = {
   email?: string;
   phone?: string;
   country?: string;
-  arrival?: string;
-  departure?: string;
-  program?: string;
+  travelDate?: string;
   hotel?: string;
   budget?: string;
   foundUs?: string;
@@ -34,9 +26,7 @@ type ArrivePlanData = {
   email: string;
   phone: string;
   country: string;
-  arrival: string;
-  departure: string;
-  program: string;
+  travelDate: string;
   hotel: string;
   budget: string;
   foundUs: string;
@@ -62,9 +52,7 @@ function buildMailContent(plan: ArrivePlanData) {
     <p><strong>Email:</strong> ${escapeHtml(plan.email)}</p>
     <p><strong>WhatsApp or phone:</strong> ${escapeHtml(plan.phone)}</p>
     <p><strong>Country of origin:</strong> ${escapeHtml(plan.country)}</p>
-    <p><strong>Arrival:</strong> ${escapeHtml(plan.arrival)}</p>
-    <p><strong>Departure:</strong> ${escapeHtml(plan.departure || "—")}</p>
-    <p><strong>Program type:</strong> ${escapeHtml(plan.program || "—")}</p>
+    <p><strong>Travel date:</strong> ${escapeHtml(plan.travelDate)}</p>
     <p><strong>Hotel preference:</strong> ${escapeHtml(plan.hotel || "—")}</p>
     <p><strong>Budget per person:</strong> ${escapeHtml(plan.budget || "—")}</p>
     <p><strong>How they found us:</strong> ${escapeHtml(plan.foundUs || "—")}</p>
@@ -80,9 +68,7 @@ function buildMailContent(plan: ArrivePlanData) {
     `Email: ${plan.email}`,
     `WhatsApp or phone: ${plan.phone}`,
     `Country of origin: ${plan.country}`,
-    `Arrival: ${plan.arrival}`,
-    `Departure: ${plan.departure || "—"}`,
-    `Program type: ${plan.program || "—"}`,
+    `Travel date: ${plan.travelDate}`,
     `Hotel preference: ${plan.hotel || "—"}`,
     `Budget per person: ${plan.budget || "—"}`,
     `How they found us: ${plan.foundUs || "—"}`,
@@ -122,9 +108,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    const arrival = oneLine(String(body.arrival ?? ""), 10);
-    const departure = oneLine(String(body.departure ?? ""), 10);
-    const program = body.program ? arriveProgramLabel(oneLine(String(body.program), 40)) : "";
+    const travelDate = oneLine(String(body.travelDate ?? ""), 10);
     const hotel = body.hotel ? arriveHotelLabel(oneLine(String(body.hotel), 40)) : "";
     const budget = body.budget ? arriveBudgetLabel(oneLine(String(body.budget), 40)) : "";
     const foundUs = body.foundUs ? arriveSourceLabel(oneLine(String(body.foundUs), 40)) : "";
@@ -135,7 +119,7 @@ export async function POST(request: Request) {
           .filter((service): service is string => Boolean(service))
       : [];
 
-    if ((body.program && !program) || (body.hotel && !hotel) || (body.budget && !budget) || (body.foundUs && !foundUs)) {
+    if ((body.hotel && !hotel) || (body.budget && !budget) || (body.foundUs && !foundUs)) {
       return NextResponse.json({ error: "Invalid trip request." }, { status: 400 });
     }
 
@@ -144,9 +128,7 @@ export async function POST(request: Request) {
       email: oneLine(String(body.email ?? ""), 254),
       phone: oneLine(String(body.phone ?? ""), 40),
       country: oneLine(String(body.country ?? ""), 80),
-      arrival,
-      departure,
-      program: program ?? "",
+      travelDate,
       hotel: hotel ?? "",
       budget: budget ?? "",
       foundUs: foundUs ?? "",
@@ -156,10 +138,7 @@ export async function POST(request: Request) {
     };
 
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(plan.email);
-    if (!plan.name || !emailOk || !plan.phone || !plan.country || !isIsoDate(plan.arrival)) {
-      return NextResponse.json({ error: "Invalid trip request." }, { status: 400 });
-    }
-    if (plan.departure && (!isIsoDate(plan.departure) || plan.departure < plan.arrival)) {
+    if (!plan.name || !emailOk || !plan.phone || !plan.country || !isIsoDate(plan.travelDate)) {
       return NextResponse.json({ error: "Invalid trip request." }, { status: 400 });
     }
 
