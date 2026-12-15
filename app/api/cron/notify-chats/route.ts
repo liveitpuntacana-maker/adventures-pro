@@ -6,7 +6,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Who gets the transcript once a conversation is over. */
-const RECIPIENTS = ["reservations@adventuresfinder.com", "info@afdmctravel.com"];
+const RECIPIENTS = [
+  "reservations@adventuresfinder.com",
+  "info@afdmctravel.com",
+  "sales@afdmctravel.com",
+];
 
 /**
  * Silence after which a conversation is treated as finished.
