@@ -60,13 +60,12 @@ const ABOUT_PAGE_QUERY = groq`*[_type == "aboutPage"][0]{
   "teamTagline": coalesce(select($locale == "fr-ca" => teamTagline.frCA, teamTagline[$locale]), teamTagline.en, teamTagline)
 }`;
 
-const FALLBACK_TITLE = "Who We Are";
-const FALLBACK_SUBTITLE = "Your trusted travel companion in Punta Cana...";
-const FALLBACK_BODY = `With over two decades in the travel industry and more than 15 years rooted in Punta Cana, our team has built a reputation for trusted guidance, reliable operations, and truly local expertise.
+const FALLBACK_SUBTITLE = "Your Local Travel Experts in Punta Cana";
+const FALLBACK_BODY = `Adventures Finder is a tour operator, travel agency and destination management company based in Bávaro, Punta Cana. We’ve been in business for eight years. Our team brings over 20 years of travel industry experience, including more than 15 years in Punta Cana.
 
-We believe in crafting memories that matter, designing each experience with care so every guest gets the most value from their time and money while enjoying the very best this destination has to offer.
+We plan excursions, private experiences and airport transfers throughout the Dominican Republic. Our team assists travelers in English, Spanish, French, Italian and Russian.
 
-What sets us apart is our customer service: thoughtful details, personalized attention, and seamless coordination across every step of the journey, from first contact to your final day in paradise.`;
+We operate under Dominican Ministry of Tourism license AV-AMTE-1101-04102. Our B2B division, AF DMC Travel, works with travel agencies and corporate clients.`;
 
 export default async function AboutPage({ params }: AboutPageProps) {
   const { locale } = await params;
@@ -82,7 +81,6 @@ export default async function AboutPage({ params }: AboutPageProps) {
     )
     .catch(() => null);
 
-  const title = about?.whoWeAreTitle?.trim() || FALLBACK_TITLE;
   const subtitle = about?.whoWeAreSubtitle?.trim() || FALLBACK_SUBTITLE;
   const bodyText = about?.whoWeAreBody?.trim() || FALLBACK_BODY;
   const bodyParagraphs = bodyText
@@ -112,7 +110,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
         {heroImageUrl ? (
           <Image
             src={heroImageUrl}
-            alt={title}
+            alt={subtitle}
             fill
             priority
             className="object-cover object-center"
@@ -128,11 +126,8 @@ export default async function AboutPage({ params }: AboutPageProps) {
         />
         <div className="relative mx-auto max-w-4xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-white md:text-5xl md:leading-tight">
-            {title}
-          </h1>
-          <p className="mx-auto mt-6 max-w-3xl text-base leading-relaxed text-slate-200 md:text-xl">
             {subtitle}
-          </p>
+          </h1>
         </div>
       </section>
 

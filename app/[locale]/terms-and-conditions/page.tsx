@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
+import { TRAVEL_INSURANCE_TEXT } from "@/lib/content/travelInsurance";
 import { buildPageMetadata } from "@/lib/seo";
 import { getDefaultOgImage } from "@/lib/ogImage";
 
@@ -86,9 +87,8 @@ export default async function TermsAndConditionsPage({ params }: TermsPageProps)
               disclosing any related information to us during the check-out process by adding special
               comments. You understand ADVENTURES FINDER TOURS or local provider is not in a position
               to provide any medical services or urgent care in the event such an action may be
-              required. You are liable for any risks, incidences or consequences incurred during travel.
-              We highly recommend that you purchase medical insurance and travel insurance before you
-              travel.
+              required. You are liable for any risks, incidences or consequences incurred during travel.{" "}
+              {TRAVEL_INSURANCE_TEXT[locale]}
             </p>
           </section>
 
@@ -97,8 +97,7 @@ export default async function TermsAndConditionsPage({ params }: TermsPageProps)
               TRAVEL INSURANCE
             </h3>
             <p className="leading-relaxed text-slate-700">
-              ADVENTURES FINDER TOURS strongly recommends our customers acquire insurance covering
-              medical, trip cancellation, and baggage, etc. ADVENTURES FINDER TOURS does not currently
+              {TRAVEL_INSURANCE_TEXT[locale]} ADVENTURES FINDER TOURS does not currently
               offer any travel arrangements. ADVENTURES FINDER TOURS shall be exempt from any liability
               in the event of an accident resulting in, but not limited to, loss or damage of
               properties, injury to people, death during trip, delays, irregularities or other

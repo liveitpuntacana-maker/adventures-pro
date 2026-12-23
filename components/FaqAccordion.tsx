@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 
 export type FaqAccordionItem = {
   question: string;
+  questionNode?: ReactNode;
   answer: ReactNode;
 };
 
@@ -32,7 +33,7 @@ export default function FaqAccordion({
         <details key={item.question} className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-left marker:hidden [&::-webkit-details-marker]:hidden md:px-5 md:py-4">
             <Heading className="text-[15px] font-semibold leading-snug text-slate-900 md:text-base">
-              {item.question}
+              {item.questionNode ?? item.question}
             </Heading>
             <ChevronDown
               aria-hidden="true"

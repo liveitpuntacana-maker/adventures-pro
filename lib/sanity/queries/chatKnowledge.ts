@@ -1,6 +1,8 @@
 import { defineQuery } from "next-sanity";
 import { client } from "@/sanity/lib/client";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { cancellationPolicyPlainText } from "@/lib/content/cancellationPolicy";
+import { faqAnswerText, getFaqs } from "@/lib/content/faqs";
 
 const HIGHLIGHT_MAX = 150;
 const REVALIDATE_SECONDS = 3600;
@@ -91,68 +93,20 @@ export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
  * Not stored as Sanity documents today — kept here so the model stays conversion-focused
  * without pulling blog or long CMS blobs.
  */
-function officialFaqs(): ChatKnowledgeFaq[] {
-  return [
-    {
-      question: "How do I book a tour?",
-      answer:
-        "Select the tour on the website, click Book Now, choose date/time and participants, then pay. For help use WhatsApp or email info@adventuresfinder.com / reservations@adventuresfinder.com.",
-    },
-    {
-      question: "What payment methods are accepted?",
-      answer:
-        "Online booking accepts major credit/debit cards and the payment options shown at checkout (including PayPal when available).",
-    },
-    {
-      question: "How do I receive confirmation and pickup details?",
-      answer:
-        "After booking you receive a confirmation email with a confirmation number and pickup details. Provide an accurate hotel name. For condos/private stays, email the exact location after booking. A missing location can cause a missed pickup treated as a no-show.",
-    },
-    {
-      question: "Is transportation included?",
-      answer:
-        "Yes, transportation is included on tours. Pickup/drop-off points depend on the hotel; some use the lobby, others a meeting point. Condos use the nearest designated pickup once the exact address is shared.",
-    },
-    {
-      question: "Age or health restrictions?",
-      answer:
-        "Restrictions vary by tour. Always check the specific tour page for age and health requirements.",
-    },
-    {
-      question: "Are meals included?",
-      answer:
-        "Depends on the tour. Check Includes on the tour page for meals, drinks, or water.",
-    },
-    {
-      question: "Weather cancellations?",
-      answer:
-        "Safety first. If Adventures Finder cancels for weather, guests may reschedule or receive a full refund per the cancellation policy.",
-    },
-    {
-      question: "Are tours guided / languages?",
-      answer:
-        "Tours are guided by certified bilingual guides (Spanish and English). French support is also available.",
-    },
-    {
-      question: "Private tours?",
-      answer:
-        "Yes. Contact reservations@adventuresfinder.com or WhatsApp for private-tour pricing and customization.",
-    },
-  ];
+function officialFaqs(locale: AppLocale): ChatKnowledgeFaq[] {
+  return getFaqs(locale).map((faq) => ({
+    question: faq.question,
+    answer: faqAnswerText(faq, locale),
+  }));
 }
 
-function officialPolicies() {
+function officialPolicies(locale: AppLocale) {
   return {
-    cancellation: [
-      "Cancel more than 24 hours before the scheduled tour: 100% refund.",
-      "Cancel less than 24 hours before: no refund.",
-      "Illness on tour day: valid medical report required for refund eligibility; otherwise standard policy applies.",
-      "Weather cancellation by Adventures Finder: reschedule OR full refund.",
-    ].join(" "),
+    cancellation: cancellationPolicyPlainText(locale),
     pickup: [
-      "Drivers wait a maximum of 10 minutes at the designated pickup point.",
-      "Missing the 10-minute window is a no-show with no refund.",
-      "Provide accurate hotel/condo location before the tour to avoid missed pickup.",
+      "Your driver will wait up to 10 minutes at the confirmed pickup point.",
+      "If you miss this window, the booking is treated as a no show and no refund is issued.",
+      "If the address is missing from the booking list, contact us before selecting a location.",
     ].join(" "),
   };
 }
@@ -236,7 +190,7 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
     .filter((faq) => faq?.question?.trim() && faq?.answer?.trim())
     .map((faq) => ({ question: faq.question!.trim(), answer: faq.answer!.trim() }));
 
-  const fallback = officialPolicies();
+  const fallback = officialPolicies(activeLocale);
 
   const tours: ChatKnowledgeTour[] = (rawTours ?? [])
     .filter((tour): tour is RawChatTour & { title: string; slug: string } =>
@@ -258,7 +212,7 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
   return {
     locale: activeLocale,
     tours,
-    faqs: editedFaqs.length > 0 ? editedFaqs : officialFaqs(),
+    faqs: editedFaqs.length > 0 ? editedFaqs : officialFaqs(activeLocale),
     policies: {
       cancellation: base?.cancellationPolicy?.trim() || fallback.cancellation,
       pickup: base?.pickupPolicy?.trim() || fallback.pickup,

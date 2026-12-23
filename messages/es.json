@@ -15,7 +15,7 @@
     "helpfulLinks": "Enlaces útiles",
     "terms": "Términos y Condiciones",
     "cancellation": "Política de Cancelación de Tours",
-    "faq": "Preguntas Frecuentes de Tours",
+    "faq": "FAQs",
     "contactUs": "Contáctanos",
     "followUs": "Síguenos",
     "whatsapp": "WhatsApp",
@@ -27,9 +27,12 @@
     "licenseNotice": "Adventures Finder opera con la licencia de turismo {license}, emitida por el MITUR, el Ministerio de Turismo de la República Dominicana."
   },
   "Home": {
-    "defaultTitle": "Las Mejores Excursiones y Tours en República Dominicana",
+    "defaultTitle": "Reserva excursiones en Punta Cana directamente con nuestro equipo local",
+    "heroIntro": "Descubre la República Dominicana con Adventures Finder, una empresa local de viajes con sede en Bávaro, Punta Cana. Reserva excursiones, tours privados y traslados al aeropuerto directamente con nuestro equipo. Dinos dónde te alojas y te ayudaremos a planificar tu día y organizar la recogida.",
+    "exploreExcursions": "Ver nuestras excursiones",
+    "chatLocalTeam": "Habla con nuestro equipo local",
     "trustRating": "{count, plural, =1 {1 reseña en Google} other {# reseñas en Google}}",
-    "trustCancellation": "Cancelación gratis hasta 24 horas antes",
+    "trustCancellation": "Ver condiciones de cancelación",
     "trustConfirmation": "Confirmación instantánea",
     "seoIntro": "Reserva directamente con expertos locales. Descubre aventuras únicas, traslados seguros y experiencias sin estrés.",
     "heroAltBeach": "Playa de arena blanca con palmeras y agua turquesa en Punta Cana",
@@ -69,6 +72,10 @@
   "Featured": {
     "title": "Nuestras aventuras recomendadas",
     "empty": "Las excursiones destacadas aparecerán aquí cuando las marques en el CMS."
+  },
+  "Tour": {
+    "cancelStandard": "Cancela al menos 24 horas antes de la salida",
+    "cancelPrivate": "Cancela al menos 48 horas antes de la salida"
   },
   "Contact": {
     "pageTitle": "Contáctanos",
@@ -212,7 +219,7 @@
       "description": "Guías prácticas de República Dominicana: cuándo viajar, qué playas merecen el trayecto, cómo moverte y qué conviene reservar antes de aterrizar."
     },
     "faqs": {
-      "title": "Preguntas Frecuentes Sobre Nuestros Tours",
+      "title": "Preguntas frecuentes de Adventures Finder",
       "description": "Reservas, qué incluye, puntos de recogida, cancelación, edades y pago. Las dudas que más nos plantean antes de reservar un tour en Punta Cana."
     },
     "terms": {

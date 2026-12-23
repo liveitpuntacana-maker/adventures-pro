@@ -2,6 +2,7 @@
 
 import { Check, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 type HeroTrustLineProps = {
   /** Same figures the Google reviews section shows lower on the page. */
@@ -11,9 +12,9 @@ type HeroTrustLineProps = {
 
 /**
  * Three promises under the hero title, in white because they sit on the photo.
- * Free cancellation and instant confirmation are the same claims every tour
- * page already makes; the rating is the average of the Google reviews shown
- * further down. Nothing here is new.
+ * Cancellation terms link to the policy; instant confirmation is the same
+ * claim every tour page already makes. The rating is the average of the
+ * Google reviews shown further down.
  */
 export default function HeroTrustLine({ rating, reviewCount }: HeroTrustLineProps) {
   const t = useTranslations("Home");
@@ -31,7 +32,9 @@ export default function HeroTrustLine({ rating, reviewCount }: HeroTrustLineProp
       ) : null}
       <li className="inline-flex items-center gap-1.5 md:border-l md:border-white/25 md:px-4">
         <Check className="h-3.5 w-3.5 text-emerald-300 md:h-4 md:w-4" strokeWidth={3} aria-hidden="true" />
-        {t("trustCancellation")}
+        <Link href="/cancellation-policy" className="hover:underline">
+          {t("trustCancellation")}
+        </Link>
       </li>
       <li className="inline-flex items-center gap-1.5 md:border-l md:border-white/25 md:px-4">
         <Check className="h-3.5 w-3.5 text-emerald-300 md:h-4 md:w-4" strokeWidth={3} aria-hidden="true" />

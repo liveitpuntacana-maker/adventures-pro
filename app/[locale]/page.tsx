@@ -179,9 +179,9 @@ export default async function Home({ params }: HomePageProps) {
       <main>
         <section className="w-full">
           {/* The photo keeps its own band with the title and the three promises on it; the search box sits below, on a blue band so the white card stands out, and never hides the picture. */}
-          <div className="relative h-[300px] w-full sm:h-[360px] lg:h-[440px]">
+          <div className="relative min-h-[300px] w-full sm:min-h-[360px] lg:min-h-[440px]">
             <HomeHeroSlider slides={heroSlides} />
-            <div className="absolute inset-0 z-10 flex items-center justify-center px-4 text-white md:px-10 lg:px-12">
+            <div className="relative z-10 flex items-center justify-center px-4 py-8 text-white md:px-10 lg:px-12">
               <div className="w-full max-w-4xl text-center">
                 <HomeHeroText />
                 <HeroTrustLine rating={reviewAverage} reviewCount={reviewCount} />
@@ -198,7 +198,7 @@ export default async function Home({ params }: HomePageProps) {
           <FeaturedAdventures tours={featuredTours} />
         </section>
 
-        <section className="mx-auto max-w-7xl px-6 pt-14 md:px-10 md:pt-16 lg:px-12">
+        <section id="destinations" className="mx-auto max-w-7xl px-6 pt-14 md:px-10 md:pt-16 lg:px-12">
           <InteractiveMap destinations={mapDestinations} />
         </section>
 

@@ -15,7 +15,7 @@
     "helpfulLinks": "Liens utiles",
     "terms": "Conditions générales",
     "cancellation": "Politique d'annulation des excursions",
-    "faq": "FAQ des excursions",
+    "faq": "FAQs",
     "contactUs": "Nous joindre",
     "followUs": "Suivez-nous",
     "whatsapp": "WhatsApp",
@@ -29,9 +29,12 @@
     "licenseNotice": "Adventures Finder exerce son activité sous la licence de tourisme {license}, délivrée par le MITUR, le ministère du Tourisme de la République dominicaine."
   },
   "Home": {
-    "defaultTitle": "Les Meilleures Excursions et Visites en République dominicaine",
+    "defaultTitle": "Réservez vos excursions à Punta Cana directement avec notre équipe locale",
+    "heroIntro": "Découvrez la République dominicaine avec Adventures Finder, une entreprise de voyage locale basée à Bávaro, Punta Cana. Réservez des excursions, des circuits privés et des transferts aéroport directement avec notre équipe. Dites-nous où vous séjournez et nous vous aiderons à organiser votre journée et la prise en charge.",
+    "exploreExcursions": "Découvrir nos excursions",
+    "chatLocalTeam": "Discuter avec notre équipe locale",
     "trustRating": "{count, plural, =1 {1 avis Google} other {# avis Google}}",
-    "trustCancellation": "Annulation gratuite jusqu'à 24 h avant",
+    "trustCancellation": "Voir les conditions d’annulation",
     "trustConfirmation": "Confirmation immédiate",
     "seoIntro": "Réservez directement auprès d'experts locaux. Découvrez des aventures uniques, des transferts sécurisés et des expériences sans stress.",
     "heroAltBeach": "Plage de sable blanc avec palmiers et eau turquoise à Punta Cana",
@@ -71,6 +74,10 @@
   "Featured": {
     "title": "Nos aventures recommandées",
     "empty": "Les excursions en vedette s'afficheront ici lorsqu'elles seront marquées dans le CMS."
+  },
+  "Tour": {
+    "cancelStandard": "Annulez au moins 24 heures avant le départ",
+    "cancelPrivate": "Annulez au moins 48 heures avant le départ"
   },
   "Contact": {
     "pageTitle": "Nous joindre",
@@ -214,7 +221,7 @@
       "description": "Guides pratiques de la République dominicaine : quand partir, quelles plages valent le détour, comment se déplacer et quoi réserver avant d’atterrir."
     },
     "faqs": {
-      "title": "Questions Fréquentes Sur Nos Excursions",
+      "title": "FAQ Adventures Finder",
       "description": "Réservation, ce qui est inclus, prise en charge, annulation, âges et paiement. Les questions qu’on nous pose le plus avant de réserver à Punta Cana."
     },
     "terms": {

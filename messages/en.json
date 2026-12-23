@@ -15,7 +15,7 @@
     "helpfulLinks": "Helpful Links",
     "terms": "Terms and Conditions",
     "cancellation": "Cancellation Policy Tours",
-    "faq": "FAQ's Tours",
+    "faq": "FAQs",
     "contactUs": "Contact Us",
     "followUs": "Follow Us",
     "whatsapp": "WhatsApp",
@@ -27,9 +27,12 @@
     "licenseNotice": "Adventures Finder operates under tourism license {license}, issued by MITUR, the Dominican Republic's Ministry of Tourism."
   },
   "Home": {
-    "defaultTitle": "Top-Rated Tours & Excursions in the Dominican Republic",
+    "defaultTitle": "Book Punta Cana Excursions Directly with Our Local Team",
+    "heroIntro": "Discover the Dominican Republic with Adventures Finder, a local travel company based in Bávaro, Punta Cana. Book excursions, private tours and airport transfers directly with our team. Tell us where you’re staying and we’ll help you plan your day and arrange pickup.",
+    "exploreExcursions": "Explore Our Excursions",
+    "chatLocalTeam": "Chat with Our Local Team",
     "trustRating": "{count, plural, =1 {1 Google review} other {# Google reviews}}",
-    "trustCancellation": "Free cancellation up to 24 hours before",
+    "trustCancellation": "View cancellation terms",
     "trustConfirmation": "Instant confirmation",
     "seoIntro": "Book directly with local experts. Discover unique adventures, safe transfers, and stress-free experiences.",
     "heroAltBeach": "White-sand beach with palm trees and turquoise water in Punta Cana",
@@ -69,6 +72,10 @@
   "Featured": {
     "title": "Our recommended adventures",
     "empty": "Featured tours will appear here when marked in the CMS."
+  },
+  "Tour": {
+    "cancelStandard": "Cancel at least 24 hours before departure",
+    "cancelPrivate": "Cancel at least 48 hours before departure"
   },
   "Contact": {
     "pageTitle": "Contact Us",
@@ -212,7 +219,7 @@
       "description": "Practical guides to the Dominican Republic: when to visit, which beaches are worth the drive, how to get around and what to book before you land."
     },
     "faqs": {
-      "title": "Frequently Asked Questions About Our Tours",
+      "title": "Adventures Finder FAQs",
       "description": "Booking, what's included, pickup points, cancellation, age limits and payment. The answers travellers ask us most before booking a tour in Punta Cana."
     },
     "terms": {

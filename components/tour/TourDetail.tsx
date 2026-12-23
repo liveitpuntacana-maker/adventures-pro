@@ -293,6 +293,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
   // Accueil, etc. — the breadcrumb previously wrote "Home" verbatim on every
   // locale.
   const tNav = await getTranslations({ locale: activeLocale, namespace: "Nav" });
+  const tTour = await getTranslations({ locale: activeLocale, namespace: "Tour" });
   const slugCandidates = slugLookupVariants(slug);
   const tour = await client.fetch<TourData | null>(
     TOUR_QUERY,
@@ -879,7 +880,11 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                     className="mt-0.5 h-5 w-5 shrink-0 text-blue-800"
                     strokeWidth={1.75}
                   />
-                  <span>Free cancellation up to 24 hours</span>
+                  <Link href="/cancellation-policy" className="underline">
+                    {categorySlug === "private-tours"
+                      ? tTour("cancelPrivate")
+                      : tTour("cancelStandard")}
+                  </Link>
                 </div>
                 <div className="flex items-start gap-4 text-[15px] leading-relaxed text-blue-950">
                   <Users
