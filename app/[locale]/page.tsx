@@ -188,7 +188,7 @@ export default async function Home({ params }: HomePageProps) {
               </div>
             </div>
           </div>
-          <BrandBand>
+          <BrandBand allowOverflow>
             <HeroSearch />
           </BrandBand>
         </section>
