@@ -2,7 +2,7 @@ import { NextResponse, after } from "next/server";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { contextFor } from "@/lib/tour-chat/catalog";
 import { MODEL, streamReply, hasChatKey } from "@/lib/tour-chat/provider";
-import { SALES_INSTRUCTIONS } from "@/lib/tour-chat/systemPrompt";
+import { checkTransferLinks, SALES_INSTRUCTIONS } from "@/lib/tour-chat/systemPrompt";
 import type {
   SiteChatRequestBody,
   TourChatMessage,
@@ -107,6 +107,11 @@ export async function POST(request: Request) {
     const context = await contextFor(locale, messages, pageTourSlug, signal);
     const encoder = new TextEncoder();
     const streaming = request.headers.get("accept") === "application/x-ndjson";
+    const answer = async (emit: (delta: string) => void) =>
+      checkTransferLinks(
+        await streamReply(SALES_INSTRUCTIONS, context.input, signal, emit),
+        context.airport,
+      );
     let reply = "";
     after(async () => {
       if (reply)
@@ -125,12 +130,7 @@ export async function POST(request: Request) {
 
     // Cached widgets still expect one JSON response until the next page reload.
     if (!streaming) {
-      reply = await streamReply(
-        SALES_INSTRUCTIONS,
-        context.input,
-        signal,
-        () => {},
-      );
+      reply = await answer(() => {});
       return NextResponse.json({ ok: true, reply, model: MODEL });
     }
 
@@ -139,12 +139,7 @@ export async function POST(request: Request) {
         const send = (data: object) =>
           controller.enqueue(encoder.encode(JSON.stringify(data) + "\n"));
         try {
-          reply = await streamReply(
-            SALES_INSTRUCTIONS,
-            context.input,
-            signal,
-            (delta) => send({ delta }),
-          );
+          reply = await answer((delta) => send({ delta }));
           send({ ok: true, reply, model: MODEL });
         } catch {
           if (!request.signal.aborted)

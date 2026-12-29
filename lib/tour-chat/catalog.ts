@@ -6,7 +6,7 @@ import {
   type ChatKnowledgeTour,
 } from "@/lib/sanity/queries/chatKnowledge";
 import type { AppLocale } from "@/i18n/routing";
-import { tourPublicPath } from "./paths";
+import { tourPublicPath, transfersPublicPath } from "./paths";
 import { structured } from "./provider";
 import { cleanForModel } from "./report";
 import type { TourChatMessage } from "./types";
@@ -59,6 +59,7 @@ async function transfers(hotel: string) {
 }
 
 type Selection = {
+  airport?: string;
   tours: number[];
   faqs: number[];
   hotel: string;
@@ -159,6 +160,8 @@ Select indices of up to 3 relevant tours from [index,title,from,currency,categor
 Resolve follow-ups using earlier messages and current page. Include alternatives for broad requests.
 When two products are named select just those two. Do not add combo packages unless requested.
 Select relevant FAQ indices (max 5). Set cancellation to "yes" for refund, change or cancellation topics.
+Set airport to "yes" only for explicit airport-hotel transportation or a follow-up about that service.
+Tour pickup, travel to a park or an excursion, and hotel pickup alone are NOT airport requests.
 Return hotel exactly as supplied only when quoting airport transfers, otherwise empty string.
 Use empty arrays if irrelevant.`,
       JSON.stringify({
@@ -179,6 +182,7 @@ Use empty arrays if irrelevant.`,
         faqs: indices,
         language: { type: "string" },
         hotel: { type: "string" },
+        airport: { type: "string" },
         cancellation: { type: "string" },
       },
       signal,
@@ -210,7 +214,7 @@ Use empty arrays if irrelevant.`,
         };
       }),
     ),
-    transfers(selected.hotel),
+    selected.airport === "yes" ? transfers(selected.hotel) : null,
   ]);
   const facts = {
     locale,
@@ -224,7 +228,8 @@ Use empty arrays if irrelevant.`,
     language: selected.language,
     page: page?.title,
     products,
-    transport,
+    airportTransferUrl: selected.airport === "yes" ? transfersPublicPath(locale) : undefined,
+    airportRates: transport,
     faqs: selected.faqs
       .slice(0, 5)
       .map((i) => faqs[i])
@@ -240,6 +245,7 @@ Use empty arrays if irrelevant.`,
   };
   return {
     input: JSON.stringify({ facts, history }),
+    airport: selected.airport === "yes",
     language: selected.language.slice(0, 60),
     page,
   };

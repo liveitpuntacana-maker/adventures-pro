@@ -75,9 +75,8 @@ export type ChatLogInput = {
  * Saves the conversation so far, replacing the previous snapshot of the
  * same session.
  *
- * The client sends the whole history on every turn, so a full replace keeps
- * this simple and idempotent — no patching, no partial writes. Failures are
- * swallowed: a logging problem must never cost the visitor their answer.
+ * A late write from another tab must not replace a newer conversation.
+ * Logging failures must never cost the visitor their answer.
  */
 export async function logChatSession(input: ChatLogInput): Promise<void> {
   if (!process.env.SANITY_WRITE_TOKEN) return;
@@ -109,19 +108,11 @@ export async function logChatSession(input: ChatLogInput): Promise<void> {
     const client = getSanityWriteClient();
     const id = `chatSession.${input.sessionId}`;
 
-    const existing = await client.fetch<{ startedAt?: string } | null>(
-      `*[_id == $id][0]{ startedAt }`,
-      { id },
-    );
-
-    await client.createOrReplace({
-      _id: id,
-      _type: "chatSession",
+    const snapshot = {
       sessionId: input.sessionId,
       transcript,
       locale: input.locale,
       conversationLanguage: input.language || undefined,
-      startedAt: existing?.startedAt ?? now,
       lastMessageAt: now,
       currentPath: input.currentPath ?? undefined,
       pageTourTitle: input.pageTourTitle ?? undefined,
@@ -130,7 +121,25 @@ export async function logChatSession(input: ChatLogInput): Promise<void> {
       messageCount: turns.length,
       recommendedTours: recommended.length > 0 ? recommended : undefined,
       messages: turns,
-    });
+    };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const existing = await client.getDocument(id);
+      if (existing && (existing.messageCount ?? 0) >= turns.length) return;
+      try {
+        if (!existing) {
+          await client.create({ _id: id, _type: "chatSession", startedAt: now, ...snapshot });
+        } else {
+          const missing = Object.entries(snapshot)
+            .filter(([, value]) => value === undefined)
+            .map(([key]) => key);
+          await client.patch(id).ifRevisionId(existing._rev)
+            .unset(["notifiedAt", ...missing]).set(snapshot).commit();
+        }
+        return;
+      } catch (error) {
+        if ((error as { statusCode?: number }).statusCode !== 409 || attempt === 2) throw error;
+      }
+    }
   } catch (error) {
     console.error("[chat-log] could not store session", error);
   }

@@ -1,7 +1,8 @@
 "use client";
 
 import { MessageCircle, Send, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createChatSession } from "./chatSession";
 import { usePathname } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import {
@@ -174,53 +175,6 @@ function pageTourSlugFromPath(pathname: string): string | null {
   return decodeURIComponent(match[1]).replace(/^\/+|\/+$/g, "");
 }
 
-/**
- * Stable id for this conversation, so every turn is logged into the same
- * record instead of a new one. Lives in sessionStorage: it disappears when the
- * tab closes and is never used to identify the visitor across visits.
- */
-function getChatSessionId(): string {
-  const KEY = "af-chat-session";
-  try {
-    const existing = window.sessionStorage.getItem(KEY);
-    if (existing) return existing;
-    const id =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    window.sessionStorage.setItem(KEY, id);
-    return id;
-  } catch {
-    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  }
-}
-
-const LEAD_STORAGE_KEY = "af-chat-lead";
-
-type StoredLead = { name: string; email: string; askedAt: number };
-
-/**
- * Remembers that this visitor already gave their name and email this tab
- * session. Without this, closing and reopening the widget on the same visit
- * would ask again, which reads as the site not listening.
- */
-function readStoredLead(): StoredLead | null {
-  try {
-    const raw = window.sessionStorage.getItem(LEAD_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as StoredLead) : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeStoredLead(lead: StoredLead): void {
-  try {
-    window.sessionStorage.setItem(LEAD_STORAGE_KEY, JSON.stringify(lead));
-  } catch {
-    /* Private browsing or storage disabled: the prompt just reappears next open. */
-  }
-}
-
 /** Loose on purpose: this gates a lead field, not a signup form. */
 function looksLikeEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -317,29 +271,18 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
     [currentPath],
   );
 
-  const [open, setOpen] = useState(false);
+  const [session] = useState(createChatSession);
+  const { visit, partial } = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const {
+    open, messages, leadStep, leadTurns, leadName, leadEmail, emailAttempts,
+    pendingName, fallback: showWhatsAppFallback,
+  } = visit;
+  const isPending = !!visit.busyUntil;
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<TourChatMessage[]>([]);
-  const [partial, setPartial] = useState("");
-  const [showWhatsAppFallback, setShowWhatsAppFallback] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
   const [teaserDismissed, setTeaserDismissed] = useState(false);
-  const [isPending, startTransition] = useTransition();
   const listRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-
-  // The name/email ask happens as two turns inside the conversation itself,
-  // not a separate form — the client wants it to read as a cordial question,
-  // not paperwork. "done" is the only step that unlocks the real assistant.
-  const [leadStep, setLeadStep] = useState<
-    "askName" | "confirmName" | "askEmail" | "done" | null
-  >(null);
-  const [leadTurns, setLeadTurns] = useState<{ role: "assistant" | "user"; content: string }[]>([]);
-  const [leadName, setLeadName] = useState("");
-  const [leadEmail, setLeadEmail] = useState("");
-  const [emailAttempts, setEmailAttempts] = useState(0);
-  // Held while leadStep is "confirmName": what they typed, awaiting a yes/retype answer.
-  const [pendingName, setPendingName] = useState("");
 
   const waHref = whatsAppUrl(locale, pageTourSlug);
   const activeInputPlaceholder =
@@ -350,13 +293,13 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
         : copy.placeholder;
 
   useEffect(() => {
-    if (open || teaserDismissed || teaserAlreadySeen()) return;
+    if (visit.id || open || teaserDismissed || teaserAlreadySeen()) return;
     const timer = window.setTimeout(() => {
       setShowTeaser(true);
       markTeaserSeen();
     }, TEASER_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [open, teaserDismissed]);
+  }, [visit.id, open, teaserDismissed]);
 
   useEffect(() => {
     if (!showTeaser) return;
@@ -380,7 +323,11 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
   }, []);
 
   function openChat() {
-    setOpen(true);
+    session.update(leadStep ? { open: true } : {
+      open: true,
+      leadStep: "askName",
+      leadTurns: [{ role: "assistant", content: copy.leadAskName }],
+    });
     setShowTeaser(false);
     setTeaserDismissed(true);
     markTeaserSeen();
@@ -389,21 +336,6 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
       device: getAnalyticsDevice(),
       page_path: currentPath,
     });
-
-    // Ask once per tab session. A returning visitor who already answered goes
-    // straight into the real conversation, no re-greeting.
-    if (leadStep === null) {
-      const stored = readStoredLead();
-      if (stored) {
-        setLeadName(stored.name);
-        setLeadEmail(stored.email);
-        setLeadStep("done");
-        setLeadTurns([{ role: "assistant", content: copy.welcome }]);
-      } else {
-        setLeadStep("askName");
-        setLeadTurns([{ role: "assistant", content: copy.leadAskName }]);
-      }
-    }
   }
 
   /** Routes what's in the input box to the name/email intro or to the real assistant. */
@@ -416,104 +348,64 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
   }
 
   function advanceToEmailStep(name: string) {
-    setLeadName(name);
-    setLeadTurns((prev) => [
-      ...prev,
-      { role: "assistant", content: copy.leadAskEmail.replace("{name}", name) },
-    ]);
-    setLeadStep("askEmail");
+    session.update({
+      leadName: name, leadStep: "askEmail", pendingName: "",
+      leadTurns: [...leadTurns, { role: "user", content: name },
+        { role: "assistant", content: copy.leadAskEmail.replace("{name}", name) }],
+    });
   }
 
   function handleLeadStepSubmit() {
     const text = input.trim();
     if (!text) return;
     setInput("");
-
+    const turns: TourChatMessage[] = [...leadTurns, { role: "user", content: text }];
     if (leadStep === "askName") {
-      setLeadTurns((prev) => [...prev, { role: "user", content: text }]);
-
-      // Flagged once, not looped: an unusual real name should never take more
-      // than one extra tap to get past. This is the exact failure a real
-      // visitor hit — typing their question ("quiero saber los precios de
-      // saona") into the name field.
       if (looksLikeAQuestionNotAName(text)) {
-        setPendingName(text);
-        setLeadTurns((prev) => [
-          ...prev,
-          { role: "assistant", content: copy.leadConfirmName.replace("{name}", text) },
-        ]);
-        setLeadStep("confirmName");
-        return;
-      }
-
-      advanceToEmailStep(text);
+        session.update({
+          pendingName: text, leadStep: "confirmName",
+          leadTurns: [...turns, { role: "assistant", content: copy.leadConfirmName.replace("{name}", text) }],
+        });
+      } else advanceToEmailStep(text);
       return;
     }
 
-    // leadStep === "askEmail"
-    if (!looksLikeEmail(text)) {
-      const attempts = emailAttempts + 1;
-      setEmailAttempts(attempts);
-
-      // Required in principle, but trapping someone who genuinely won't give
-      // an email forever just loses the sale. After a few honest tries, let
-      // them through with the name alone rather than lock the chat.
-      if (attempts >= MAX_EMAIL_ATTEMPTS) {
-        // leadEmailGiveUp already ends on "how can I help", so nothing more
-        // needs saying — an extra line here would ask the same question twice.
-        setLeadTurns((prev) => [
-          ...prev,
-          { role: "user", content: text },
-          { role: "assistant", content: copy.leadEmailGiveUp },
-        ]);
-        writeStoredLead({ name: leadName, email: "", askedAt: Date.now() });
-        trackGAEvent("submit_chat_lead", { locale, has_name: leadName.length > 0, gave_up_on_email: true });
-        setLeadStep("done");
-        return;
-      }
-
-      setLeadTurns((prev) => [
-        ...prev,
-        { role: "user", content: text },
-        { role: "assistant", content: copy.leadEmailRetry },
-      ]);
+    const valid = looksLikeEmail(text);
+    if (!valid && emailAttempts + 1 < MAX_EMAIL_ATTEMPTS) {
+      session.update({
+        emailAttempts: emailAttempts + 1,
+        leadTurns: [...turns, { role: "assistant", content: copy.leadEmailRetry }],
+      });
       return;
     }
 
-    setLeadEmail(text);
-    setLeadTurns((prev) => [
-      ...prev,
-      { role: "user", content: text },
-      { role: "assistant", content: copy.leadReadyToHelp },
-    ]);
-    writeStoredLead({ name: leadName, email: text, askedAt: Date.now() });
-    trackGAEvent("submit_chat_lead", { locale, has_name: leadName.length > 0, gave_up_on_email: false });
-    setLeadStep("done");
+    session.update({
+      leadStep: "done", leadEmail: valid ? text : "",
+      leadTurns: [...turns, { role: "assistant", content: valid ? copy.leadReadyToHelp : copy.leadEmailGiveUp }],
+    });
+    trackGAEvent("submit_chat_lead", { locale, has_name: leadName.length > 0, gave_up_on_email: !valid });
   }
 
   function confirmPendingName() {
-    setLeadTurns((prev) => [...prev, { role: "user", content: copy.leadConfirmYes }]);
-    advanceToEmailStep(pendingName);
+    session.update({
+      leadName: pendingName, pendingName: "", leadStep: "askEmail",
+      leadTurns: [...leadTurns, { role: "user", content: copy.leadConfirmYes },
+        { role: "assistant", content: copy.leadAskEmail.replace("{name}", pendingName) }],
+    });
   }
 
   function retypeName() {
-    setLeadTurns((prev) => [
-      ...prev,
-      { role: "user", content: copy.leadConfirmRetype },
-      { role: "assistant", content: copy.leadAskNameAgain },
-    ]);
-    setPendingName("");
-    setLeadStep("askName");
+    session.update({
+      leadStep: "askName", pendingName: "",
+      leadTurns: [...leadTurns, { role: "user", content: copy.leadConfirmRetype },
+        { role: "assistant", content: copy.leadAskNameAgain }],
+    });
   }
 
   function dismissTeaser() {
     setShowTeaser(false);
     setTeaserDismissed(true);
     markTeaserSeen();
-  }
-
-  function activateWhatsAppFallback() {
-    setShowWhatsAppFallback(true);
   }
 
   function handleWhatsAppFallbackClick() {
@@ -531,11 +423,13 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
       ...messages,
       { role: "user", content: text },
     ];
-    setMessages(nextMessages);
-    setInput("");
-    setShowWhatsAppFallback(false);
-
-    startTransition(async () => {
+    void session.send(visit, async () => {
+      session.update({
+        messages: nextMessages,
+        busyUntil: Date.now() + CLIENT_TIMEOUT_MS + 2000,
+        fallback: false,
+      });
+      setInput("");
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -548,32 +442,26 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
             locale,
             currentPath,
             pageTourSlug,
-            sessionId: getChatSessionId(),
+            sessionId: visit.id,
             visitorName: leadName || undefined,
             visitorEmail: leadEmail || undefined,
           },
           controller.signal,
-          setPartial,
+          session.progress,
         );
 
-        if (!result.ok) {
-          activateWhatsAppFallback();
+        if (!result.ok || looksTruncatedMarkdown(result.reply)) {
+          session.update({ busyUntil: 0, fallback: true });
           return;
         }
 
-        if (looksTruncatedMarkdown(result.reply)) {
-          activateWhatsAppFallback();
-          return;
-        }
-
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: result.reply },
-        ]);
+        session.update({
+          busyUntil: 0,
+          messages: [...nextMessages, { role: "assistant", content: result.reply }],
+        });
       } catch {
-        activateWhatsAppFallback();
+        session.update({ busyUntil: 0, fallback: true });
       } finally {
-        setPartial("");
         window.clearTimeout(timeoutId);
       }
     });
@@ -588,7 +476,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
     >
       {!open ? (
         <div className="pointer-events-auto relative flex flex-col items-end gap-2">
-          {showTeaser ? (
+          {showTeaser && !visit.id ? (
             <div
               role="status"
               className="max-w-[16rem] rounded-2xl border border-orange-200 bg-white px-3 py-2 text-sm leading-snug text-slate-800 shadow-lg shadow-orange-500/20"
@@ -637,7 +525,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => session.update({ open: false })}
               className="rounded-lg p-1.5 text-orange-50 transition hover:bg-white/15 hover:text-white"
               aria-label={copy.close}
             >

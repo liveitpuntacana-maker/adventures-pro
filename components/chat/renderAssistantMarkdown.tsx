@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 /** Domains the assistant is allowed to send a visitor to. */
@@ -54,8 +55,9 @@ function TourLink({ href, label, onLinkClick }: TourLinkProps) {
   const external = safeHref.startsWith("http");
   const isTour = /\/excursions\/[^/?#]+/.test(safeHref);
   return (
-    <a
+    <Link
       href={safeHref}
+      prefetch={false}
       data-chat-option={isTour ? "tour" : undefined}
       className={
         isTour
@@ -72,7 +74,7 @@ function TourLink({ href, label, onLinkClick }: TourLinkProps) {
           <ArrowRight aria-hidden="true" size={16} strokeWidth={2.5} />
         </span>
       )}
-    </a>
+    </Link>
   );
 }
 
@@ -83,6 +85,9 @@ type RenderOptions = {
 // Keep a link or formatting token being streamed out of the visible text until
 // the line is complete. Ordinary prose can still appear as each chunk arrives.
 export function streamingPreview(content: string): string {
+  // Wait for the server to validate airport links before making them clickable.
+  const transfers = content.search(/\/transfers\b/i);
+  if (transfers >= 0) content = content.slice(0, content.lastIndexOf("\n", transfers) + 1);
   const start = content.lastIndexOf("\n") + 1;
   const line = content.slice(start);
   const marker = line.search(/[[\]*/]|https?:|^\s*(?:[-•]|\d+[.)])/);
