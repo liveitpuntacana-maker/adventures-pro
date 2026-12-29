@@ -3,6 +3,7 @@ import { getSanityWriteClient } from "@/lib/soro/sanityWriteClient";
 import { isAuthorizedCronRequest } from "@/lib/cronAuth";
 import { salesReport, type SalesReport } from "@/lib/tour-chat/report";
 import { hasChatKey } from "@/lib/tour-chat/provider";
+import { CHAT_TEST_EMAIL, isTestChat } from "@/lib/tour-chat/testMode";
 import type { TourChatMessage } from "@/lib/tour-chat/types";
 
 export const runtime = "nodejs";
@@ -160,9 +161,10 @@ export async function GET(request: NextRequest) {
   const client = getSanityWriteClient();
 
   const pending = await client.fetch<ChatSession[]>(
-    `*[_type == "chatSession" && !defined(notifiedAt) && defined(transcript) && lastMessageAt < $cutoff]
+    `*[_type == "chatSession" && !defined(notifiedAt) && defined(transcript) && lastMessageAt < $cutoff
+        && lower(coalesce(visitorEmail, "")) != $testEmail]
       | order(lastMessageAt asc) [0...$limit]`,
-    { cutoff, limit: MAX_PER_RUN },
+    { cutoff, limit: MAX_PER_RUN, testEmail: CHAT_TEST_EMAIL },
   );
 
   let sent = 0;
@@ -171,6 +173,7 @@ export async function GET(request: NextRequest) {
 
   for (const session of pending) {
     if (Date.now() > deadline) break;
+    if (isTestChat(session.visitorEmail)) continue;
     try {
       let report: SalesReport | undefined;
       if (hasChatKey() && session.messages?.length) {

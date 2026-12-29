@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { isTestChat } from "../../lib/tour-chat/testMode";
 
 /**
  * A conversation held with the site assistant.
@@ -128,8 +129,9 @@ export const chatSessionType = defineType({
       lastMessageAt: "lastMessageAt",
       count: "messageCount",
       visitorName: "visitorName",
+      visitorEmail: "visitorEmail",
     },
-    prepare({ messages, locale, lastMessageAt, count, visitorName }) {
+    prepare({ messages, locale, lastMessageAt, count, visitorName, visitorEmail }) {
       const firstQuestion =
         (messages as Array<{ role?: string; content?: string }> | undefined)?.find(
           (turn) => turn.role === "user",
@@ -142,8 +144,9 @@ export const chatSessionType = defineType({
             minute: "2-digit",
           })
         : "";
+      const title = visitorName ? `${visitorName} — ${firstQuestion}` : firstQuestion;
       return {
-        title: visitorName ? `${visitorName} — ${firstQuestion}` : firstQuestion,
+        title: isTestChat(visitorEmail) ? `[Prueba] ${title}` : title,
         subtitle: `${date} · ${String(locale ?? "").toUpperCase()} · ${count ?? 0} mensajes`,
       };
     },

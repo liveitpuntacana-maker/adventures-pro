@@ -11,6 +11,7 @@ import {
 } from "@/components/chat/renderAssistantMarkdown";
 import { getAnalyticsDevice, trackGAEvent } from "@/lib/utils/analytics";
 import { whatsAppUrl } from "@/lib/tour-chat/systemPrompt";
+import { isTestChat } from "@/lib/tour-chat/testMode";
 import type { TourChatMessage, TourChatResponse } from "@/lib/tour-chat/types";
 
 const CLIENT_TIMEOUT_MS = 28_000;
@@ -630,7 +631,9 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
           <header className="flex items-start justify-between gap-3 border-b border-orange-200/80 bg-orange-500 px-4 py-3 text-white">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold tracking-tight">{copy.title}</p>
-              <p className="truncate text-xs text-orange-50/95">{copy.subtitle}</p>
+              <p className="truncate text-xs text-orange-50/95" role="status">
+                {isTestChat(leadEmail) ? "Modo prueba · Sin correo" : copy.subtitle}
+              </p>
             </div>
             <button
               type="button"
