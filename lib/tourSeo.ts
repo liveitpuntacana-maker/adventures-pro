@@ -6,7 +6,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import { buildPageMetadata, truncateMetaDescription } from "@/lib/seo";
 import { getDefaultOgImage } from "@/lib/ogImage";
-import { SANITY_TAGS, sanityCache } from "@/lib/sanityCache";
+import { REVALIDATE, SANITY_TAGS, sanityCache } from "@/lib/sanityCache";
 import { slugLookupVariants, tourExcursionPath } from "@/lib/tourSlug";
 
 export type TourSeoData = {
@@ -71,7 +71,7 @@ export async function fetchTourSeoData(
         slugCandidates: slugLookupVariants(slug),
         locale,
       },
-      sanityCache([SANITY_TAGS.tour]),
+      sanityCache([SANITY_TAGS.tour], REVALIDATE.tourDetail),
     )
     .catch(() => null);
 }

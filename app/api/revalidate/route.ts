@@ -51,6 +51,16 @@ export async function POST(request: NextRequest) {
     // A webhook without a JSON body falls through to the full refresh below.
   }
 
+  // Transcript writes, email receipts and cleanup never change public content.
+  if (documentType === "chatSession") {
+    return NextResponse.json({
+      revalidated: false,
+      documentType,
+      tags: [],
+      now: Date.now(),
+    });
+  }
+
   const tag = tagForDocumentType(documentType);
   const tags = tag ? [tag] : Object.values(SANITY_TAGS);
 

@@ -37,7 +37,7 @@ import {
 } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import RelatedTours from "@/components/tour/RelatedTours";
-import { SANITY_TAGS, sanityCache } from "@/lib/sanityCache";
+import { REVALIDATE, SANITY_TAGS, sanityCache } from "@/lib/sanityCache";
 import { routing, type AppLocale } from "@/i18n/routing";
 
 type TourPageProps = {
@@ -298,7 +298,10 @@ export default async function TourDetailPage({ params }: TourPageProps) {
   const tour = await client.fetch<TourData | null>(
     TOUR_QUERY,
     { slugCandidates, locale: activeLocale },
-    sanityCache([SANITY_TAGS.tour]),
+    sanityCache(
+      [SANITY_TAGS.tour, SANITY_TAGS.category, SANITY_TAGS.destination],
+      REVALIDATE.tourDetail,
+    ),
   );
 
   if (!tour?.slug) {

@@ -4,7 +4,7 @@ import TourCard from "@/components/TourCard";
 import { client } from "@/sanity/lib/client";
 import { peekBookingUrl } from "@/lib/tourPrice";
 import { tourRatingProjection } from "@/lib/tourRating";
-import { SANITY_TAGS, sanityCache } from "@/lib/sanityCache";
+import { REVALIDATE, SANITY_TAGS, sanityCache } from "@/lib/sanityCache";
 import type { AppLocale } from "@/i18n/routing";
 
 function numericPrice(tour: { pricing?: Array<{ price?: number | string | null }> }): number {
@@ -93,7 +93,7 @@ export default async function RelatedTours({
     .fetch<RelatedTour[]>(
       sameCategoryQuery,
       { locale, slug, category },
-      sanityCache([SANITY_TAGS.tour, SANITY_TAGS.category]),
+      sanityCache([SANITY_TAGS.tour, SANITY_TAGS.category], REVALIDATE.tourDetail),
     )
     .catch(() => []);
 
@@ -114,7 +114,7 @@ export default async function RelatedTours({
       .fetch<RelatedTour[]>(
         featuredFallbackQuery,
         { locale, slug },
-        sanityCache([SANITY_TAGS.tour]),
+        sanityCache([SANITY_TAGS.tour], REVALIDATE.tourDetail),
       )
       .catch(() => []);
 

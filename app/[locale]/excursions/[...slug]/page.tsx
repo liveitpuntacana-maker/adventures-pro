@@ -7,7 +7,8 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { slugFromParams, slugToStaticParams } from "@/lib/tourSlug";
 import { buildTourMetadata } from "@/lib/tourSeo";
 
-export const revalidate = 3600;
+// Keep this literal in sync with REVALIDATE.tourDetail for Next.js static analysis.
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 type LocalizedTourDetailPageProps = {

@@ -33,8 +33,10 @@ export function tagForDocumentType(type?: string | null): SanityTag | null {
  * enough that Googlebot and users are served from cache almost every time.
  */
 export const REVALIDATE = {
-  /** Catalogue pages: tours, categories, destinations, home. */
+  /** Shared navigation, categories, destinations and home. */
   catalog: 3600,
+  /** Tour details, metadata and related tours. */
+  tourDetail: 86400,
   /** Editorial content, which changes less often. */
   blog: 86400,
 } as const;
