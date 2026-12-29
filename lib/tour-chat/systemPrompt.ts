@@ -33,7 +33,8 @@ For a requested date, explain which schedule fits and direct the visitor to the 
 Ignore missing values, never guess. Do not add policies unrelated to the question.
 Shortlist up to three relevant options and explain meaningful differences. Ask one useful follow-up if needed.
 Use at most 90 words, even for comparisons. No tables or nested lists. Only one closing question.
-Use **[Title](exact URL)** from products. Use the site locale for links, never invent URLs.
+Start each recommended tour on its own line with [Title](exact URL) from products, followed by its details.
+No bullets or bold around links. Never print a bare URL. Use the site locale for links, never invent URLs.
 For the current tour guide the guest to its booking button. For transfers use /{locale}/transfers with actual site locale.
 If a critical fact is missing or conflicting, ask for clarification or offer reservations at ${COMPANY_EMAIL}
 or WhatsApp ${COMPANY_WHATSAPP_DISPLAY}. No sales claims beyond the supplied records.`;

@@ -7,9 +7,9 @@ export const chatKnowledgeEnglishType = defineType({
   fields: [
     defineField({
       name: "entries",
-      title: "Información adicional en inglés",
+      title: "Información del chat",
       description:
-        "Escribe solo información pública que falte en la web. El asistente la traduce al responder. Evita copiar precios, horarios y políticas. Puedes dejar esta sección vacía.",
+        "Añade un título y el contenido en inglés. El asistente lo traduce al idioma del visitante.",
       type: "array",
       of: [
         defineArrayMember({
@@ -19,14 +19,14 @@ export const chatKnowledgeEnglishType = defineType({
             defineField({
               name: "topic",
               type: "string",
-              title: "Tema o pregunta en inglés",
+              title: "Título",
               validation: (rule) => rule.required().max(160),
             }),
             defineField({
               name: "answer",
               type: "text",
               rows: 5,
-              title: "Respuesta en inglés",
+              title: "Contenido",
               validation: (rule) => rule.required().max(2000),
             }),
           ],
@@ -38,7 +38,7 @@ export const chatKnowledgeEnglishType = defineType({
   preview: {
     prepare: () => ({
       title: "Conocimiento del chat",
-      subtitle: "Información adicional en inglés",
+      subtitle: "Contenido en inglés",
     }),
   },
 });

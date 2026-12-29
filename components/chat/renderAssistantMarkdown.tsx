@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 /** Domains the assistant is allowed to send a visitor to. */
@@ -25,6 +26,7 @@ const ALLOWED_HOSTS = [
 function isSafeHref(href: string): boolean {
   const value = href.trim();
 
+  if (/\s/.test(value)) return false;
   if (value.startsWith("//") || value.startsWith("/\\")) return false;
   if (value.startsWith("/")) return true;
 
@@ -50,15 +52,26 @@ function TourLink({ href, label, onLinkClick }: TourLinkProps) {
 
   const safeHref = href.trim();
   const external = safeHref.startsWith("http");
+  const isTour = /\/excursions\/[^/?#]+/.test(safeHref);
   return (
     <a
       href={safeHref}
-      className="font-bold text-orange-600 underline underline-offset-2 hover:text-orange-700"
+      data-chat-option={isTour ? "tour" : undefined}
+      className={
+        isTour
+          ? "group my-1.5 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-orange-300 bg-orange-50 px-3 py-2 text-left font-bold leading-snug text-slate-800 transition-colors hover:border-orange-500 hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+          : "font-bold text-orange-600 underline underline-offset-2 hover:text-orange-700"
+      }
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       onClick={() => onLinkClick?.(safeHref)}
     >
-      {label}
+      <span className="min-w-0 break-words">{label}</span>
+      {isTour && (
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-orange-600 text-white group-hover:bg-orange-700">
+          <ArrowRight aria-hidden="true" size={16} strokeWidth={2.5} />
+        </span>
+      )}
     </a>
   );
 }
@@ -67,79 +80,82 @@ type RenderOptions = {
   onLinkClick?: (destinationUrl: string) => void;
 };
 
-/**
- * Renders assistant chat markdown with bold tour links.
- * Supports: **[Title](/path)**, [Title](/path), **bold**
- */
+// Keep a link or formatting token being streamed out of the visible text until
+// the line is complete. Ordinary prose can still appear as each chunk arrives.
+export function streamingPreview(content: string): string {
+  const start = content.lastIndexOf("\n") + 1;
+  const line = content.slice(start);
+  const marker = line.search(/[[\]*/]|https?:|^\s*(?:[-•]|\d+[.)])/);
+  const visible = marker < 0 ? content : content.slice(0, start + marker);
+  // A title and its destination sometimes arrive on separate lines.
+  return visible.replace(/(?:^|\n)[^\n]*\]\s*$/, "").trimEnd();
+}
+
+function renderText(text: string): ReactNode {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    i % 2 ? (
+      <strong key={i} className="font-bold">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
+function fallbackLabel(href: string): string {
+  const path = href.split(/[?#]/)[0];
+  if (/^https?:\/\/(?:wa\.me|api\.whatsapp\.com)\//i.test(path))
+    return "WhatsApp";
+  const slug = path.replace(/\/+$/, "").split("/").pop() ?? "";
+  return slug && !slug.includes(".")
+    ? slug.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    : "Adventures Finder";
+}
+
+// Parse links BEFORE emphasis. The model can bold just the title, the whole
+// link or the link with a trailing colon. Each tour gets its own row.
 export function renderAssistantMarkdown(
   content: string,
   options?: RenderOptions,
 ): ReactNode {
-  const lines = content.split("\n");
-  return lines.map((line, lineIndex) => (
-    <span key={`line-${lineIndex}`}>
-      {lineIndex > 0 ? "\n" : null}
-      {renderInline(line, lineIndex, options?.onLinkClick)}
-    </span>
-  ));
-}
-
-function renderInline(
-  text: string,
-  lineIndex: number,
-  onLinkClick?: (destinationUrl: string) => void,
-): ReactNode[] {
-  const token =
-    /(\*\*\[([^\]]+)\]\(([^)]+)\)\*\*|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*)/g;
+  const links =
+    /\[([^\]\n]+)\](?:\*\*)?\s*\(\s*([^\s)]+)\s*\)|(?:https?:\/\/|\/(?:en|es|fr-ca)\/)[^\s)*\]]+/gi;
   const nodes: ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  let tokenIndex = 0;
-
-  while ((match = token.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push(
-        <span key={`t-${lineIndex}-${tokenIndex++}`}>
-          {text.slice(lastIndex, match.index)}
-        </span>,
-      );
+  let cursor = 0;
+  for (const match of content.matchAll(links)) {
+    const [token, title, destination] = match;
+    const href = destination ?? token.replace(/[.,:;!?]+$/, "");
+    const name = title?.replace(/\*\*/g, "").trim();
+    const label =
+      name && !/^(https?:\/\/|\/)/i.test(name) ? name : fallbackLabel(href);
+    const tour = /\/excursions\/[^/?#]+/.test(href);
+    let before = content.slice(cursor, match.index);
+    cursor = match.index + (destination ? token.length : href.length);
+    const after = content.slice(cursor);
+    if (before.endsWith("**")) {
+      before = before.slice(0, -2);
+      if (after.startsWith(":**")) cursor += 3;
+      else if (after.startsWith("**")) cursor += 2;
     }
-
-    if (match[2] && match[3]) {
-      nodes.push(
-        <TourLink
-          key={`l-${lineIndex}-${tokenIndex++}`}
-          label={match[2]}
-          href={match[3]}
-          onLinkClick={onLinkClick}
-        />,
-      );
-    } else if (match[4] && match[5]) {
-      nodes.push(
-        <TourLink
-          key={`l-${lineIndex}-${tokenIndex++}`}
-          label={match[4]}
-          href={match[5]}
-          onLinkClick={onLinkClick}
-        />,
-      );
-    } else if (match[6]) {
-      nodes.push(
-        <strong key={`b-${lineIndex}-${tokenIndex++}`} className="font-bold">
-          {match[6]}
-        </strong>,
-      );
+    if (tour) {
+      before = before
+        .replace(/(^|\n)[ \t]*(?:[*•-]|\d+[.)])?[ \t]*$/, "")
+        .trimEnd();
+      cursor +=
+        content.slice(cursor).match(/^[ \t]*[:：]?\s*/)?.[0].length ?? 0;
     }
-
-    lastIndex = match.index + match[0].length;
-  }
-
-  if (lastIndex < text.length) {
+    if (before) nodes.push(<span key={match.index}>{renderText(before)}</span>);
     nodes.push(
-      <span key={`t-${lineIndex}-${tokenIndex++}`}>{text.slice(lastIndex)}</span>,
+      <TourLink
+        key={`link-${match.index}`}
+        label={label}
+        href={href}
+        onLinkClick={options?.onLinkClick}
+      />,
     );
   }
-
+  nodes.push(<span key="end">{renderText(content.slice(cursor))}</span>);
   return nodes;
 }
 

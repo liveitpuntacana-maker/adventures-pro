@@ -16,7 +16,6 @@ import { transferVehicleType } from "./transferVehicle";
 import { transferRouteType } from "./transferRoute";
 import { transferHotelType } from "./transferHotel";
 import { chatSessionType } from "./chatSession";
-import { chatKnowledgeBaseType } from "./chatKnowledgeBase";
 import { chatKnowledgeEnglishType } from "./chatKnowledgeEnglish";
 import { partnerTransferLandingPageType } from "./partnerTransferLandingPage";
 import { groupPromoLandingPageType } from "./groupPromoLandingPage";
@@ -40,7 +39,6 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     transferRouteType,
     transferHotelType,
     chatSessionType,
-    chatKnowledgeBaseType,
     chatKnowledgeEnglishType,
     partnerTransferLandingPageType,
     groupPromoLandingPageType,

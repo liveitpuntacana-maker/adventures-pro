@@ -21,7 +21,7 @@ export default defineConfig({
   schema: {
     ...schema,
     templates: templates => templates.filter(
-      template => !['chatKnowledgeEnglish', 'chatKnowledgeBase'].includes(template.schemaType)
+      template => template.schemaType !== 'chatKnowledgeEnglish'
     ),
   },
   document: {

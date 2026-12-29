@@ -7,6 +7,7 @@ import type { AppLocale } from "@/i18n/routing";
 import {
   looksTruncatedMarkdown,
   renderAssistantMarkdown,
+  streamingPreview,
 } from "@/components/chat/renderAssistantMarkdown";
 import { getAnalyticsDevice, trackGAEvent } from "@/lib/utils/analytics";
 import { whatsAppUrl } from "@/lib/tour-chat/systemPrompt";
@@ -289,6 +290,17 @@ async function fetchSiteChat(
   }
 }
 
+function handleRecommendationClick(destinationUrl: string) {
+  trackGAEvent("click_assistant_recommendation", {
+    destination_url: destinationUrl,
+  });
+}
+
+function AssistantReply({ text, thinking }: { text: string; thinking?: string }) {
+  const visible = thinking ? streamingPreview(text) || thinking : text;
+  return renderAssistantMarkdown(visible, { onLinkClick: handleRecommendationClick });
+}
+
 export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
   const copy = copyForLocale(locale);
   const pathname = usePathname();
@@ -503,12 +515,6 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
     setShowWhatsAppFallback(true);
   }
 
-  function handleRecommendationClick(destinationUrl: string) {
-    trackGAEvent("click_assistant_recommendation", {
-      destination_url: destinationUrl,
-    });
-  }
-
   function handleWhatsAppFallbackClick() {
     trackGAEvent("click_whatsapp_fallback", {
       locale,
@@ -660,17 +666,15 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
                 }
               >
                 {message.role === "assistant"
-                  ? renderAssistantMarkdown(message.content, {
-                      onLinkClick: handleRecommendationClick,
-                    })
+                  ? <AssistantReply text={message.content} />
                   : message.content}
               </div>
             ))}
 
             {isPending ? (
-              <p className="mr-6 rounded-2xl rounded-tl-md bg-white px-3 py-2 text-sm text-slate-500 shadow-sm">
-                {partial || copy.thinking}
-              </p>
+              <div className="mr-6 rounded-2xl rounded-tl-md bg-white px-3 py-2 text-sm leading-relaxed text-slate-700 shadow-sm whitespace-pre-wrap">
+                <AssistantReply text={partial} thinking={copy.thinking} />
+              </div>
             ) : null}
 
             {showWhatsAppFallback ? (

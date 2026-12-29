@@ -22,6 +22,6 @@ export const structure: StructureResolver = (S) =>
             .documentId("chatKnowledgeEnglish"),
         ),
       ...S.documentTypeListItems().filter(
-        (item) => !["tour", "category", "chatKnowledgeBase", "chatKnowledgeEnglish"].includes(item.getId() ?? ""),
+        (item) => !["tour", "category", "chatKnowledgeEnglish"].includes(item.getId() ?? ""),
       ),
     ]);
