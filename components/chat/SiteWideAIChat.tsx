@@ -12,7 +12,7 @@ import { getAnalyticsDevice, trackGAEvent } from "@/lib/utils/analytics";
 import { whatsAppUrl } from "@/lib/tour-chat/systemPrompt";
 import type { TourChatMessage, TourChatResponse } from "@/lib/tour-chat/types";
 
-const CLIENT_TIMEOUT_MS = 10_000;
+const CLIENT_TIMEOUT_MS = 28_000;
 const TEASER_DELAY_MS = 20_000;
 const TEASER_VISIBLE_MS = 9_000;
 const TEASER_SEEN_KEY = "af-chat-teaser-seen";
@@ -254,15 +254,35 @@ async function fetchSiteChat(
     visitorEmail?: string;
   },
   signal: AbortSignal,
+  onProgress: (text: string) => void,
 ): Promise<TourChatResponse> {
   const response = await fetch("/api/site-chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
     body: JSON.stringify(payload),
     signal,
   });
 
   try {
+    if (response.body && response.headers.get("content-type")?.includes("application/x-ndjson")) {
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let pending = "";
+      let partial = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) throw new Error("Interrupted response");
+        const lines = (pending + value).split("\n");
+        pending = lines.pop() ?? "";
+        for (const line of lines) {
+          const event = JSON.parse(line);
+          if (typeof event.ok === "boolean") return event as TourChatResponse;
+          if (typeof event.delta === "string") {
+            partial += event.delta;
+            onProgress(partial);
+          }
+        }
+      }
+    }
     return (await response.json()) as TourChatResponse;
   } catch {
     return { ok: false, error: "model_failed", fallback: "whatsapp" };
@@ -287,6 +307,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<TourChatMessage[]>([]);
+  const [partial, setPartial] = useState("");
   const [showWhatsAppFallback, setShowWhatsAppFallback] = useState(false);
   const [showTeaser, setShowTeaser] = useState(false);
   const [teaserDismissed, setTeaserDismissed] = useState(false);
@@ -337,7 +358,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
     if (!open) return;
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [open, leadTurns, messages, showWhatsAppFallback, isPending]);
+  }, [open, leadTurns, messages, showWhatsAppFallback, isPending, partial]);
 
   useEffect(() => {
     return () => {
@@ -525,6 +546,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
             visitorEmail: leadEmail || undefined,
           },
           controller.signal,
+          setPartial,
         );
 
         if (!result.ok) {
@@ -544,6 +566,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
       } catch {
         activateWhatsAppFallback();
       } finally {
+        setPartial("");
         window.clearTimeout(timeoutId);
       }
     });
@@ -646,7 +669,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
 
             {isPending ? (
               <p className="mr-6 rounded-2xl rounded-tl-md bg-white px-3 py-2 text-sm text-slate-500 shadow-sm">
-                {copy.thinking}
+                {partial || copy.thinking}
               </p>
             ) : null}
 

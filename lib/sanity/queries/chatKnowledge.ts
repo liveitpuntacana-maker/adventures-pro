@@ -1,11 +1,9 @@
 import { defineQuery } from "next-sanity";
 import { client } from "@/sanity/lib/client";
+import { SANITY_TAGS, REVALIDATE, sanityCache } from "@/lib/sanityCache";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { cancellationPolicyPlainText } from "@/lib/content/cancellationPolicy";
 import { faqAnswerText, getFaqs } from "@/lib/content/faqs";
-
-const HIGHLIGHT_MAX = 150;
-const REVALIDATE_SECONDS = 3600;
 
 export type ChatKnowledgeTour = {
   title: string;
@@ -14,7 +12,6 @@ export type ChatKnowledgeTour = {
   priceTag: string | null;
   currency: string;
   category: string | null;
-  highlight: string;
 };
 
 export type ChatKnowledgeFaq = {
@@ -26,6 +23,9 @@ export type ChatKnowledge = {
   locale: AppLocale;
   tours: ChatKnowledgeTour[];
   faqs: ChatKnowledgeFaq[];
+  supplements: ChatKnowledgeFaq[];
+  office: string;
+  contactHours: string;
   policies: {
     cancellation: string;
     pickup: string;
@@ -36,15 +36,7 @@ export type ChatKnowledge = {
 };
 
 /**
- * The whole catalogue for the sales concierge.
- *
- * This used to stop at the sixty cheapest, which quietly hid the twenty most
- * valuable products: the private charters, the yacht, the multi-day packages.
- * Asked for a yacht, the assistant answered that there was none. Eighty titles
- * with a price and one line of blurb cost very little context and the ones that
- * were missing are the ones worth selling.
- *
- * Blog posts stay out on purpose: the assistant sells, it does not narrate.
+ * Compact catalogue for routing. Details are fetched only for selected tours.
  */
 export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
   *[_type == "tour" && defined(slug.current)]
@@ -58,7 +50,7 @@ export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
       title.frCA
     ),
     "slug": slug.current,
-    "priceFrom": coalesce(pricing[0].price, mainTour->pricing[0].price),
+    "priceFrom": coalesce(pricing[price > 0][0].price, mainTour->pricing[price > 0][0].price),
     "priceTag": coalesce(priceTag, mainTour->priceTag),
     "currency": coalesce(currency, mainTour->currency, "USD"),
     "category": coalesce(
@@ -67,23 +59,6 @@ export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
         category->slug.current
       ),
       coalesce(comboDays, comboItems)[0].tour->category->slug.current
-    ),
-    "highlightSource": coalesce(
-      select(defined(highlightBadge) && highlightBadge != "" => highlightBadge),
-      select(
-        $locale == "fr-ca" => infoTour.frCA,
-        infoTour[$locale]
-      ),
-      infoTour.en,
-      infoTour.es,
-      infoTour.frCA,
-      select(
-        $locale == "fr-ca" => mainTour->infoTour.frCA,
-        mainTour->infoTour[$locale]
-      ),
-      mainTour->infoTour.en,
-      mainTour->infoTour.es,
-      mainTour->infoTour.frCA
     )
   }
 `);
@@ -100,23 +75,9 @@ function officialFaqs(locale: AppLocale): ChatKnowledgeFaq[] {
   }));
 }
 
-function officialPolicies(locale: AppLocale) {
-  return {
-    cancellation: cancellationPolicyPlainText(locale),
-    pickup: [
-      "Your driver will wait up to 10 minutes at the confirmed pickup point.",
-      "If you miss this window, the booking is treated as a no show and no refund is issued.",
-      "If the address is missing from the booking list, contact us before selecting a location.",
-    ].join(" "),
-  };
-}
-
-function truncateHighlight(value: unknown): string {
-  if (typeof value !== "string") return "";
-  const compact = value.replace(/\s+/g, " ").trim();
-  if (compact.length <= HIGHLIGHT_MAX) return compact;
-  return `${compact.slice(0, HIGHLIGHT_MAX - 1).trimEnd()}…`;
-}
+// The same source as the visitor-facing FAQs. Keep office and pickup facts
+// available even on the fast path, where we skip model-based FAQ selection.
+const essentials = officialFaqs("en");
 
 function normalizeLocale(locale: string): AppLocale {
   return routing.locales.includes(locale as AppLocale)
@@ -131,66 +92,32 @@ type RawChatTour = {
   priceTag?: string | null;
   currency?: string | null;
   category?: string | null;
-  highlightSource?: string | null;
 };
 
-type RawKnowledgeBase = {
-  faqs?: Array<{ question?: string; answer?: string }>;
-  cancellationPolicy?: string;
-  pickupPolicy?: string;
-};
-
-/**
- * FAQs and policies as an editor maintains them.
- *
- * Falls back to the values written in this file when the document does not
- * exist or a field is left empty, so the assistant is never left without an
- * answer about refunds or pickup while someone fills the form in.
- */
-const KNOWLEDGE_BASE_QUERY = defineQuery(/* groq */ `
-  *[_type == "chatKnowledgeBase"][0]{
-    "faqs": faqs[]{
-      "question": coalesce(select($locale == "fr-ca" => question.frCA, question[$locale]), question.en, question.es),
-      "answer": coalesce(select($locale == "fr-ca" => answer.frCA, answer[$locale]), answer.en, answer.es)
-    },
-    "cancellationPolicy": coalesce(
-      select($locale == "fr-ca" => cancellationPolicy.frCA, cancellationPolicy[$locale]),
-      cancellationPolicy.en, cancellationPolicy.es
-    ),
-    "pickupPolicy": coalesce(
-      select($locale == "fr-ca" => pickupPolicy.frCA, pickupPolicy[$locale]),
-      pickupPolicy.en, pickupPolicy.es
-    )
-  }
+// A new singleton, separate from the retired multilingual document. No
+// fallback to the old copy when the editors haven't published any topics.
+const SUPPLEMENTS_QUERY = defineQuery(/* groq */ `
+  *[_id == "chatKnowledgeEnglish" && _type == "chatKnowledgeEnglish"][0]
+    .entries[defined(topic) && defined(answer)]{"question":topic, answer}
 `);
 
-/**
- * Server-side chat knowledge with Next.js Data Cache (1 hour).
- * Blog content is intentionally excluded.
- */
 export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
   const activeLocale = normalizeLocale(locale);
 
-  const [rawTours, base] = await Promise.all([
+  const [rawTours, extra] = await Promise.all([
     client.fetch<RawChatTour[]>(
       CHAT_TOURS_QUERY,
       { locale: activeLocale },
-      { next: { revalidate: REVALIDATE_SECONDS, tags: ["chat-knowledge", "tour"] } },
+      sanityCache([SANITY_TAGS.tour, SANITY_TAGS.category], REVALIDATE.tourDetail),
     ),
     client
-      .fetch<RawKnowledgeBase | null>(
-        KNOWLEDGE_BASE_QUERY,
-        { locale: activeLocale },
-        { next: { revalidate: REVALIDATE_SECONDS, tags: ["chat-knowledge"] } },
+      .fetch<ChatKnowledgeFaq[] | null>(
+        SUPPLEMENTS_QUERY,
+        {},
+        sanityCache([SANITY_TAGS.chatKnowledgeEnglish]),
       )
       .catch(() => null),
   ]);
-
-  const editedFaqs = (base?.faqs ?? [])
-    .filter((faq) => faq?.question?.trim() && faq?.answer?.trim())
-    .map((faq) => ({ question: faq.question!.trim(), answer: faq.answer!.trim() }));
-
-  const fallback = officialPolicies(activeLocale);
 
   const tours: ChatKnowledgeTour[] = (rawTours ?? [])
     .filter((tour): tour is RawChatTour & { title: string; slug: string } =>
@@ -206,16 +133,19 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
       priceTag: tour.priceTag?.trim() || null,
       currency: (tour.currency || "USD").trim() || "USD",
       category: tour.category?.trim() || null,
-      highlight: truncateHighlight(tour.highlightSource),
     }));
 
   return {
     locale: activeLocale,
     tours,
-    faqs: editedFaqs.length > 0 ? editedFaqs : officialFaqs(activeLocale),
+    faqs: officialFaqs(activeLocale),
+    supplements: (extra ?? []).filter(item => item?.question?.trim() && item?.answer?.trim()),
+    office: essentials.find(faq => /visit your office/i.test(faq.question))?.answer ?? "",
+    contactHours: essentials.find(faq => /reach the team/i.test(faq.question))?.answer ?? "",
     policies: {
-      cancellation: base?.cancellationPolicy?.trim() || fallback.cancellation,
-      pickup: base?.pickupPolicy?.trim() || fallback.pickup,
+      cancellation: cancellationPolicyPlainText(activeLocale),
+      pickup: essentials.filter(faq => /exact pickup time|driver wait/i.test(faq.question))
+        .map(faq => faq.answer).join(" "),
     },
     tourPathPrefix: "/excursions",
     transfersPath: "/transfers",

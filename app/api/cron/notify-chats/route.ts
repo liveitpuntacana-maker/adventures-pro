@@ -1,9 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSanityWriteClient } from "@/lib/soro/sanityWriteClient";
 import { isAuthorizedCronRequest } from "@/lib/cronAuth";
+import { salesReport, type SalesReport } from "@/lib/tour-chat/report";
+import { hasChatKey } from "@/lib/tour-chat/provider";
+import type { TourChatMessage } from "@/lib/tour-chat/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 /** Who gets the transcript once a conversation is over. */
 const RECIPIENTS = [
@@ -26,6 +30,9 @@ const MAX_PER_RUN = 25;
 
 type ChatSession = {
   _id: string;
+  _rev: string;
+  messages?: TourChatMessage[];
+  conversationLanguage?: string;
   sessionId?: string;
   locale?: string;
   transcript?: string;
@@ -56,7 +63,7 @@ function firstQuestion(transcript: string): string {
   return text.length > 70 ? `${text.slice(0, 70)}…` : text || "Sin pregunta";
 }
 
-function buildHtml(session: ChatSession): string {
+function buildHtml(session: ChatSession, report?: SalesReport): string {
   const when = session.lastMessageAt
     ? new Date(session.lastMessageAt).toLocaleString("es-ES", {
         dateStyle: "long",
@@ -72,7 +79,8 @@ function buildHtml(session: ChatSession): string {
 
   const meta = [
     ...contactRows,
-    ["Idioma", (session.locale ?? "").toUpperCase()],
+    ["Idioma de la conversación", report?.language || session.conversationLanguage || "Sin identificar"],
+    ["Idioma de la página", (session.locale ?? "").toUpperCase()],
     ["Página", session.currentPath ?? "Sin dato"],
     ["Tour de esa página", session.pageTourTitle ?? "Sin dato"],
     ["Mensajes", String(session.messageCount ?? 0)],
@@ -90,10 +98,26 @@ function buildHtml(session: ChatSession): string {
         .join(", ")}</p>`
     : "";
 
+  const summary = report
+    ? [["Purchase intent", report.intent], ["Tour", report.tour], ["Travelers", report.guests],
+       ["Hotel", report.hotel], ["Date", report.date], ["Estimated value", report.value],
+       ["Suggested next step", report.action]]
+        .map(([label, value]) => `<div><b>${label}</b> · ${escapeHtml(value)}</div>`).join("")
+    : "Resumen y traducción no disponibles. Se adjunta el texto original.";
+  const translation = report?.translation.length
+    ? report.translation.map((text, i) => {
+        const role = session.messages?.[i]?.role === "user" ? "Customer" : "Assistant";
+        return `<p><b>${role}</b> · ${escapeHtml(text)}</p>`;
+      }).join("")
+    : "";
+
   return `<div style="font-family:-apple-system,Segoe UI,sans-serif;max-width:640px;color:#0f172a;">
   <h2 style="margin:0 0 4px;font-size:18px;">Conversación del chat</h2>
   <p style="margin:0 0 18px;color:#64748b;font-size:14px;">Un visitante preguntó y el asistente respondió. Conviene revisar si la respuesta fue correcta.</p>
   <table style="border-collapse:collapse;font-size:13px;margin-bottom:18px;">${meta}</table>
+  <h3>Sales summary · AI</h3>${summary}
+  ${translation ? "<h3>English translation · AI</h3>" + translation : ""}
+  <h3>Conversación original</h3>
   <pre style="white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;font-family:inherit;font-size:14px;line-height:1.6;margin:0;">${escapeHtml(session.transcript ?? "")}</pre>
   ${recommended}
 </div>`;
@@ -142,14 +166,28 @@ export async function GET(request: NextRequest) {
   );
 
   let sent = 0;
+  const deadline = Date.now() + 85_000;
   const failed: string[] = [];
 
   for (const session of pending) {
+    if (Date.now() > deadline) break;
     try {
+      let report: SalesReport | undefined;
+      if (hasChatKey() && session.messages?.length) {
+        try {
+          report = await salesReport(session.messages);
+        } catch {
+          console.warn("[notify-chats] Sending original transcript without AI report");
+        }
+      }
+      // A visitor can resume the conversation while the translation is generated.
+      if ((await client.getDocument(session._id))?._rev !== session._rev) continue;
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
+        signal: AbortSignal.timeout(10000),
         headers: {
           Authorization: `Bearer ${apiKey}`,
+          "Idempotency-Key": "chat-" + session._rev,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -158,7 +196,7 @@ export async function GET(request: NextRequest) {
           subject: session.visitorName
             ? `Chat IA: ${session.visitorName}`
             : `Chat IA: ${firstQuestion(session.transcript ?? "")}`,
-          html: buildHtml(session),
+          html: buildHtml(session, report),
         }),
       });
 
@@ -166,7 +204,10 @@ export async function GET(request: NextRequest) {
 
       // Only after a confirmed send: marking first would lose the conversation
       // for good if the email never went out.
-      await client.patch(session._id).set({ notifiedAt: new Date().toISOString() }).commit();
+      await client.patch(session._id).ifRevisionId(session._rev).set({
+        notifiedAt: new Date().toISOString(),
+        ...(report ? { conversationLanguage: report.language } : {}),
+      }).commit();
       sent += 1;
     } catch (error) {
       console.error(`[notify-chats] ${session._id}:`, error);

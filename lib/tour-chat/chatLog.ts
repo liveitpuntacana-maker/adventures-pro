@@ -59,6 +59,7 @@ function extractRecommendedTours(text: string): string[] {
 }
 
 export type ChatLogInput = {
+  language: string;
   sessionId: string;
   locale: AppLocale;
   messages: TourChatMessage[];
@@ -101,7 +102,9 @@ export async function logChatSession(input: ChatLogInput): Promise<void> {
       (contactLine ? `Contacto: ${contactLine}\n\n` : "") +
       turns.map((turn) => `${turn.role === "user" ? "Cliente" : "Asistente"}: ${turn.content}`).join("\n\n");
 
-    const recommended = extractRecommendedTours(input.reply);
+    const recommended = extractRecommendedTours(
+      turns.filter(turn => turn.role === "assistant").map(turn => turn.content).join("\n"),
+    );
 
     const client = getSanityWriteClient();
     const id = `chatSession.${input.sessionId}`;
@@ -117,6 +120,7 @@ export async function logChatSession(input: ChatLogInput): Promise<void> {
       sessionId: input.sessionId,
       transcript,
       locale: input.locale,
+      conversationLanguage: input.language || undefined,
       startedAt: existing?.startedAt ?? now,
       lastMessageAt: now,
       currentPath: input.currentPath ?? undefined,

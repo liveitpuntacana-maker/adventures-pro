@@ -13,7 +13,8 @@ import { defineArrayMember, defineField, defineType } from "sanity";
  */
 export const chatKnowledgeBaseType = defineType({
   name: "chatKnowledgeBase",
-  title: "Conocimiento del chat",
+  title: "Archivo del chat anterior",
+  readOnly: true,
   type: "document",
   fields: [
     defineField({
@@ -66,7 +67,7 @@ export const chatKnowledgeBaseType = defineType({
   ],
   preview: {
     prepare() {
-      return { title: "Conocimiento del chat", subtitle: "FAQs y políticas oficiales" };
+      return { title: "Archivo del chat anterior", subtitle: "Sin uso en el nuevo asistente" };
     },
   },
 });

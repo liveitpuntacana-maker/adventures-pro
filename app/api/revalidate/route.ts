@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Transcript writes, email receipts and cleanup never change public content.
-  if (documentType === "chatSession") {
+  if (documentType === "chatSession" || documentType === "chatBudget" || documentType === "chatKnowledgeBase") {
     return NextResponse.json({
       revalidated: false,
       documentType,

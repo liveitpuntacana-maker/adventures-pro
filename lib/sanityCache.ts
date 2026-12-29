@@ -7,6 +7,8 @@
  */
 export const SANITY_TAGS = {
   tour: "sanity:tour",
+  chatKnowledgeEnglish: "sanity:chatKnowledgeEnglish",
+  transfers: "sanity:transfers",
   category: "sanity:category",
   destination: "sanity:destination",
   post: "sanity:post",
@@ -23,6 +25,9 @@ export type SanityTag = (typeof SANITY_TAGS)[keyof typeof SANITY_TAGS];
 /** Maps a Sanity document `_type` to its cache tag. */
 export function tagForDocumentType(type?: string | null): SanityTag | null {
   if (!type) return null;
+  if (["transferHotel", "transferRoute", "transferVehicle", "transferZone"].includes(type)) {
+    return SANITY_TAGS.transfers;
+  }
   const key = type as keyof typeof SANITY_TAGS;
   return SANITY_TAGS[key] ?? null;
 }

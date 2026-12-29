@@ -28,7 +28,12 @@ export const chatSessionType = defineType({
     }),
     defineField({
       name: "locale",
-      title: "Idioma",
+      title: "Idioma de la página",
+      type: "string",
+    }),
+    defineField({
+      name: "conversationLanguage",
+      title: "Idioma de conversación",
       type: "string",
     }),
     defineField({
