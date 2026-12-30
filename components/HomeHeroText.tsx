@@ -34,7 +34,7 @@ export default function HomeHeroText() {
       <div className="mt-5 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center">
         <Link
           href="/excursions"
-          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-orange-500 px-5 text-sm font-semibold text-white transition hover:bg-orange-600"
+          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-orange-500 px-5 text-sm font-semibold text-[#0a192f] transition hover:bg-orange-600"
         >
           {t("exploreExcursions")}
         </Link>

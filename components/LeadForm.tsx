@@ -258,7 +258,7 @@ export default function LeadForm() {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="h-12 w-full rounded-xl bg-orange-500 text-sm font-semibold text-white shadow-md shadow-orange-500/25 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-12 w-full rounded-xl bg-orange-500 text-sm font-semibold text-[#0a192f] shadow-md shadow-orange-500/25 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === "loading" ? t("submitting") : t("submit")}
         </button>

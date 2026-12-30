@@ -292,7 +292,7 @@ export default function CategorySearch({
           />
           <button
             type="submit"
-            className="h-12 shrink-0 rounded-xl bg-orange-500 px-5 text-sm font-semibold text-white shadow-md shadow-orange-500/25 transition hover:bg-orange-600 md:px-6"
+            className="h-12 shrink-0 rounded-xl bg-orange-500 px-5 text-sm font-semibold text-[#0a192f] shadow-md shadow-orange-500/25 transition hover:bg-orange-600 md:px-6"
           >
             {t("searchButton")}
           </button>

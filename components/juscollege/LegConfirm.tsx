@@ -105,7 +105,7 @@ export default function LegConfirm({ token, leg, title, detail, isToday, usedAt,
                   type="button"
                   onClick={confirm}
                   disabled={state === "busy"}
-                  className="inline-flex h-12 items-center justify-center rounded-xl bg-orange-500 px-4 text-base font-bold text-white disabled:opacity-60"
+                  className="inline-flex h-12 items-center justify-center rounded-xl bg-orange-500 px-4 text-base font-bold text-[#0a192f] disabled:opacity-60"
                 >
                   {state === "busy" ? t("confirming") : t("yesConfirm")}
                 </button>
@@ -115,7 +115,7 @@ export default function LegConfirm({ token, leg, title, detail, isToday, usedAt,
           <button
             type="button"
             onClick={() => setState("asking")}
-            className="mt-4 inline-flex h-14 w-full items-center justify-center rounded-xl bg-orange-500 px-6 text-lg font-bold text-white shadow-md transition hover:bg-orange-600 disabled:opacity-60"
+            className="mt-4 inline-flex h-14 w-full items-center justify-center rounded-xl bg-orange-500 px-6 text-lg font-bold text-[#0a192f] shadow-md transition hover:bg-orange-600 disabled:opacity-60"
           >
             {leg === "arrival" ? t("confirmArrival") : t("confirmDeparture")}
           </button>

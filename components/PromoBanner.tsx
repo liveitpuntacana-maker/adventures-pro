@@ -34,7 +34,7 @@ export default function PromoBanner() {
           <button
             type="button"
             onClick={handleCopy}
-            className="min-h-11 shrink-0 rounded-lg border border-white/25 bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-orange-600 sm:py-3.5 sm:text-base"
+            className="min-h-11 shrink-0 rounded-lg border border-white/25 bg-orange-500 px-4 py-2 text-sm font-semibold text-[#0a192f] shadow-md transition hover:bg-orange-600 sm:py-3.5 sm:text-base"
           >
             {copied ? t("copied") : t("copyCode")}
           </button>

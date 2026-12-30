@@ -306,7 +306,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <div className="mt-12 flex justify-center border-t border-slate-100 pt-12">
           <Link
             href="/excursions"
-            className="inline-flex min-h-14 w-full max-w-xl items-center justify-center rounded-2xl bg-orange-500 px-8 py-4 text-center text-base font-semibold text-white shadow-md shadow-orange-500/30 transition hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/35 md:text-lg"
+            className="inline-flex min-h-14 w-full max-w-xl items-center justify-center rounded-2xl bg-orange-500 px-8 py-4 text-center text-base font-semibold text-[#0a192f] shadow-md shadow-orange-500/30 transition hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/35 md:text-lg"
           >
             {t("excursionsCta")}
           </Link>

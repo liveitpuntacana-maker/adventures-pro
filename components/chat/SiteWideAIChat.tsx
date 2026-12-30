@@ -508,7 +508,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
           <button
             type="button"
             onClick={openChat}
-            className="relative inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/40 transition hover:bg-orange-600"
+            className="relative inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-sm font-semibold text-[#0a192f] shadow-lg shadow-orange-500/40 transition hover:bg-orange-600"
             aria-label={copy.launcher}
           >
             <span
@@ -620,7 +620,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
               <button
                 type="button"
                 onClick={confirmPendingName}
-                className="flex-1 rounded-xl bg-orange-500 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+                className="flex-1 rounded-xl bg-orange-500 px-3 py-2.5 text-sm font-semibold text-[#0a192f] transition hover:bg-orange-600"
               >
                 {copy.leadConfirmYes}
               </button>
@@ -663,7 +663,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
               <button
                 type="submit"
                 disabled={isPending || !input.trim()}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 text-[#0a192f] transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label={copy.send}
               >
                 <Send className="h-4 w-4" strokeWidth={2} />

@@ -479,7 +479,7 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
               </div>
               <button
                 type="submit"
-                className="h-12 w-full shrink-0 rounded-xl bg-orange-500 px-6 text-sm font-semibold text-white shadow-md shadow-orange-500/25 transition hover:bg-orange-600 md:w-auto"
+                className="h-12 w-full shrink-0 rounded-xl bg-orange-500 px-6 text-sm font-semibold text-[#0a192f] shadow-md shadow-orange-500/25 transition hover:bg-orange-600 md:w-auto"
               >
                 {t("searchButton")}
               </button>
@@ -497,7 +497,7 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
                   onClick={() => setTripType("one_way")}
                   className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
                     tripType === "one_way"
-                      ? "bg-orange-500 text-white shadow-sm"
+                      ? "bg-orange-500 text-[#0a192f] shadow-sm"
                       : "text-slate-600 hover:text-blue-950"
                   }`}
                 >
@@ -508,7 +508,7 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
                   onClick={() => setTripType("round_trip")}
                   className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
                     tripType === "round_trip"
-                      ? "bg-orange-500 text-white shadow-sm"
+                      ? "bg-orange-500 text-[#0a192f] shadow-sm"
                       : "text-slate-600 hover:text-blue-950"
                   }`}
                 >
@@ -755,7 +755,7 @@ export default function HeroSearch({ transfersOnly = false }: HeroSearchProps) {
                 rel="noopener noreferrer"
                 className={`inline-flex h-12 w-full items-center justify-center rounded-xl px-8 text-sm font-semibold uppercase tracking-wide transition md:ml-auto md:w-auto ${
                   transferReady
-                    ? "bg-orange-500 text-white shadow-md shadow-orange-500/30 hover:bg-orange-600"
+                    ? "bg-orange-500 text-[#0a192f] shadow-md shadow-orange-500/30 hover:bg-orange-600"
                     : "cursor-pointer bg-slate-200 text-slate-500"
                 }`}
               >

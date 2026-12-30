@@ -264,7 +264,7 @@ export default function RegistrationForm({ heading, intro, token, hotels, initia
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-orange-500 px-8 text-base font-semibold text-white shadow-md shadow-orange-500/25 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-orange-500 px-8 text-base font-semibold text-[#0a192f] shadow-md shadow-orange-500/25 transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         {status === "sending" ? t("sending") : editing ? t("submitUpdate") : t("submit")}
       </button>
