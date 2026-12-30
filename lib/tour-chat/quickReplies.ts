@@ -11,21 +11,33 @@ export function visibleDeltas(emit: (delta: string) => void) {
 }
 
 // Suggestions are optional UI data. Never include them in history or the transcript.
-export function parseQuickReplies(raw: string) {
+export function parseQuickReplies(raw: string, menu = false) {
   const [text, options] = raw.split(/<choices>/i, 2);
   const reply = text.trim();
-  if (!options || !/<\/choices>\s*$/i.test(options) ||
-      !/[?？؟][^\p{L}\p{N}]*$/u.test(reply)) return { reply };
+  if (
+    !options ||
+    !/<\/choices>\s*$/i.test(options) ||
+    !/[?？؟][^\p{L}\p{N}]*$/u.test(reply)
+  )
+    return { reply };
 
-  const quickReplies = options.trim().replace(/<\/choices>$/i, "")
-    .split("|").map((label) => label.trim());
+  const quickReplies = options
+    .trim()
+    .replace(/<\/choices>$/i, "")
+    .split("|")
+    .map((label) => label.trim());
   const unique = new Set(quickReplies.map((label) => label.toLowerCase()));
   if (
-    quickReplies.length < 2 || quickReplies.length > 3 ||
+    quickReplies.length < 2 ||
+    quickReplies.length > (menu ? 8 : 3) ||
     unique.size !== quickReplies.length ||
-    quickReplies.some((label) =>
-      !label || label.length > 60 || /[\n\r<>[\]*@/\\]|https?:|www\./i.test(label)
+    quickReplies.some(
+      (label) =>
+        !label ||
+        label.length > 60 ||
+        /[\n\r<>[\]*@/\\]|https?:|www\./i.test(label),
     )
-  ) return { reply };
+  )
+    return { reply };
   return { reply, quickReplies };
 }

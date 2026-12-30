@@ -1,4 +1,4 @@
-import type { TourChatMessage } from "@/lib/tour-chat/types";
+import type { TourChatMessage, TourSearch } from "@/lib/tour-chat/types";
 
 const KEY = "af-chat-visit-v1";
 const IDLE_MS = 30 * 60_000;
@@ -15,6 +15,7 @@ type Visit = {
   emailAttempts: number;
   messages: TourChatMessage[];
   quickReplies?: string[];
+  search?: TourSearch;
   busyUntil: number;
   fallback: boolean;
 };

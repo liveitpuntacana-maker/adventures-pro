@@ -4,6 +4,7 @@ import { SANITY_TAGS, REVALIDATE, sanityCache } from "@/lib/sanityCache";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { cancellationPolicyPlainText } from "@/lib/content/cancellationPolicy";
 import { faqAnswerText, getFaqs } from "@/lib/content/faqs";
+import { navCategoriesQuery, type NavCategory } from "@/lib/sanityCategories";
 
 export type ChatKnowledgeTour = {
   title: string;
@@ -12,6 +13,8 @@ export type ChatKnowledgeTour = {
   priceTag: string | null;
   currency: string;
   category: string | null;
+  categories: string[];
+  departure: string | null;
 };
 
 export type ChatKnowledgeFaq = {
@@ -22,6 +25,7 @@ export type ChatKnowledgeFaq = {
 export type ChatKnowledge = {
   locale: AppLocale;
   tours: ChatKnowledgeTour[];
+  categories: NavCategory[];
   faqs: ChatKnowledgeFaq[];
   supplements: ChatKnowledgeFaq[];
   office: string;
@@ -53,6 +57,8 @@ export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
     "priceFrom": coalesce(pricing[price > 0][0].price, mainTour->pricing[price > 0][0].price),
     "priceTag": coalesce(priceTag, mainTour->priceTag),
     "currency": coalesce(currency, mainTour->currency, "USD"),
+    "departure": coalesce(destination->title.en, mainTour->destination->title.en),
+    "categories": array::compact([category->slug.current, ...categories[]->slug.current]),
     "category": coalesce(
       select(
         isCombo == true => mainTour->category->slug.current,
@@ -92,6 +98,8 @@ type RawChatTour = {
   priceTag?: string | null;
   currency?: string | null;
   category?: string | null;
+  categories?: string[] | null;
+  departure?: string | null;
 };
 
 // A new singleton, separate from the retired multilingual document. No
@@ -104,11 +112,11 @@ const SUPPLEMENTS_QUERY = defineQuery(/* groq */ `
 export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
   const activeLocale = normalizeLocale(locale);
 
-  const [rawTours, extra] = await Promise.all([
+  const [rawTours, extra, categories] = await Promise.all([
     client.fetch<RawChatTour[]>(
       CHAT_TOURS_QUERY,
       { locale: activeLocale },
-      sanityCache([SANITY_TAGS.tour, SANITY_TAGS.category], REVALIDATE.tourDetail),
+      sanityCache([SANITY_TAGS.tour, SANITY_TAGS.category, SANITY_TAGS.destination], REVALIDATE.tourDetail),
     ),
     client
       .fetch<ChatKnowledgeFaq[] | null>(
@@ -117,6 +125,9 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
         sanityCache([SANITY_TAGS.chatKnowledgeEnglish]),
       )
       .catch(() => null),
+    // Share the cached navigation query, including categories added in Studio.
+    client.fetch<NavCategory[]>(navCategoriesQuery, { locale: activeLocale },
+      sanityCache([SANITY_TAGS.category])).catch(() => []),
   ]);
 
   const tours: ChatKnowledgeTour[] = (rawTours ?? [])
@@ -133,11 +144,14 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
       priceTag: tour.priceTag?.trim() || null,
       currency: (tour.currency || "USD").trim() || "USD",
       category: tour.category?.trim() || null,
+      categories: [...new Set([...(tour.categories ?? []), ...(tour.category ? [tour.category] : [])])],
+      departure: tour.departure?.trim() || null,
     }));
 
   return {
     locale: activeLocale,
     tours,
+    categories,
     faqs: officialFaqs(activeLocale),
     supplements: (extra ?? []).filter(item => item?.question?.trim() && item?.answer?.trim()),
     office: essentials.find(faq => /visit your office/i.test(faq.question))?.answer ?? "",

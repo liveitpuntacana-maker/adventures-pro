@@ -28,7 +28,17 @@ export type TourChatContext = {
   faq?: string | null;
 };
 
+export type TourSearch = {
+  zone?: string;
+  category?: string;
+  excluded: string[];
+  excludedCategories: string[];
+  avoidedActivities: string[];
+  language: string;
+};
+
 export type SiteChatRequestBody = {
+  search?: TourSearch;
   messages?: TourChatMessage[];
   locale?: AppLocale | string;
   currentPath?: string;
@@ -48,6 +58,7 @@ export type TourChatRequestBody = SiteChatRequestBody & {
 
 export type TourChatSuccessResponse = {
   ok: true;
+  search?: TourSearch;
   reply: string;
   quickReplies?: string[];
   model: string;

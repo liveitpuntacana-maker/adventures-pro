@@ -105,16 +105,18 @@ export async function POST(request: Request) {
       request.signal,
       AbortSignal.timeout(24000),
     ]);
-    const context = await contextFor(locale, messages, pageTourSlug, signal);
+    const context = await contextFor(locale, messages, pageTourSlug, signal, body.search);
     const encoder = new TextEncoder();
     const streaming = request.headers.get("accept") === "application/x-ndjson";
     let reply = "";
     const answer = async (emit: (delta: string) => void) => {
-      const raw = await streamReply(SALES_INSTRUCTIONS, context.input, signal, visibleDeltas(emit));
-      const parsed = parseQuickReplies(raw);
+      const parsed = context.menu ?? parseQuickReplies(
+        await streamReply(SALES_INSTRUCTIONS, context.input, signal, visibleDeltas(emit)),
+        context.isMenu,
+      );
       reply = checkTransferLinks(parsed.reply, context.airport);
       if (!reply) throw new Error("empty_response");
-      return { ok: true, reply, quickReplies: parsed.quickReplies, model: MODEL };
+      return { ok: true, reply, quickReplies: parsed.quickReplies, search: context.search, model: MODEL };
     };
     after(async () => {
       if (reply)

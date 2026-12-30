@@ -13,7 +13,7 @@ import {
 import { getAnalyticsDevice, trackGAEvent } from "@/lib/utils/analytics";
 import { whatsAppUrl } from "@/lib/tour-chat/systemPrompt";
 import { isTestChat } from "@/lib/tour-chat/testMode";
-import type { TourChatMessage, TourChatResponse } from "@/lib/tour-chat/types";
+import type { TourChatMessage, TourChatResponse, TourSearch } from "@/lib/tour-chat/types";
 
 const CLIENT_TIMEOUT_MS = 28_000;
 const TEASER_DELAY_MS = 20_000;
@@ -202,6 +202,7 @@ const MAX_EMAIL_ATTEMPTS = 2;
 async function fetchSiteChat(
   payload: {
     messages: TourChatMessage[];
+    search?: TourSearch;
     locale: AppLocale;
     currentPath: string;
     pageTourSlug?: string | null;
@@ -278,6 +279,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
     pendingName, fallback: showWhatsAppFallback,
   } = visit;
   const isPending = !!visit.busyUntil;
+  const showMenu = (visit.quickReplies?.length ?? 0) > 3;
   const [input, setInput] = useState("");
   const [showTeaser, setShowTeaser] = useState(false);
   const [teaserDismissed, setTeaserDismissed] = useState(false);
@@ -440,6 +442,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
         const result = await fetchSiteChat(
           {
             messages: nextMessages,
+            search: visit.search,
             locale,
             currentPath,
             pageTourSlug,
@@ -459,6 +462,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
         session.update({
           busyUntil: 0,
           quickReplies: result.quickReplies,
+          search: result.search,
           messages: [...nextMessages, { role: "assistant", content: result.reply }],
         });
       } catch {
@@ -565,7 +569,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
             ))}
 
             {!isPending && visit.quickReplies?.length && messages.at(-1)?.role === "assistant" ? (
-              <div className="flex flex-wrap gap-2">
+              <div className={showMenu ? "grid grid-cols-2 gap-1.5 [&>button]:justify-center [&>button]:text-center [&>button:last-child:nth-child(odd)]:col-span-2" : "flex flex-wrap gap-2"}>
                 {visit.quickReplies.map((label) => (
                   <button
                     key={label}
@@ -573,7 +577,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
                     onClick={() => handleSend(label)}
                     className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border border-orange-400 bg-white px-3 py-2 text-left text-sm font-semibold leading-snug text-orange-800 transition-colors hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 active:bg-orange-100"
                   >
-                    <CornerUpLeft aria-hidden="true" className="size-4 shrink-0 text-orange-600" />
+                    {!showMenu && <CornerUpLeft aria-hidden="true" className="size-4 shrink-0 text-orange-600" />}
                     <span className="min-w-0 break-words">{label}</span>
                   </button>
                 ))}
