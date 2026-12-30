@@ -99,7 +99,7 @@ export default function InteractiveMap({ destinations = [] }: InteractiveMapProp
           up evenly. */}
       <nav
         aria-label={t("destinationsNav")}
-        className="mx-auto flex max-w-5xl flex-wrap items-stretch justify-center gap-3"
+        className="mx-auto flex max-w-5xl flex-wrap items-stretch justify-center gap-3 lg:gap-x-[10%] lg:gap-y-6"
       >
         {available.map((destination, index) => {
           const imageUrl = destinationImageUrl(destination.mainImage);
