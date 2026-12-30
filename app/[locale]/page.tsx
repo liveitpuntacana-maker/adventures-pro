@@ -7,6 +7,7 @@ import FeaturedAdventures, { type FeaturedTour } from "@/components/FeaturedAdve
 import InteractiveMap from "@/components/InteractiveMap";
 import { mapDestinationsQuery, type MapDestination } from "@/lib/sanityDestinations";
 import ReviewsSection from "@/components/ReviewsSection";
+import InstagramCarousel from "@/components/InstagramCarousel";
 import OurBrands from "@/components/OurBrands";
 import BoutiqueBanner from "@/components/BoutiqueBanner";
 import AllianceLogos from "@/components/AllianceLogos";
@@ -211,6 +212,8 @@ export default async function Home({ params }: HomePageProps) {
         </BrandBand>
 
         <ReviewsSection />
+
+        <InstagramCarousel locale={locale} />
 
         <OurBrands locale={locale} />
 
