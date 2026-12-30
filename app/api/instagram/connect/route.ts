@@ -5,7 +5,8 @@ import { configured } from "@/lib/instagram/storage";
 
 const headers = {
   "Cache-Control": "private, no-store",
-  "Referrer-Policy": "no-referrer",
+  // Keep the Origin on our own form POST, without sending a referer to Meta.
+  "Referrer-Policy": "same-origin",
   "X-Robots-Tag": "noindex, nofollow",
   "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
   "Content-Type": "text/html; charset=utf-8",
