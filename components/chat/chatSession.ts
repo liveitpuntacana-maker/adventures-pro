@@ -15,6 +15,7 @@ type Visit = {
   emailAttempts: number;
   messages: TourChatMessage[];
   quickReplies?: string[];
+  choiceLinks?: (string | null)[];
   search?: TourSearch;
   busyUntil: number;
   fallback: boolean;

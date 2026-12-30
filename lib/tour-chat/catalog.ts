@@ -165,6 +165,7 @@ export async function contextFor(
   const direct = officeOnly
     ? { tours: [], faqs: [], hotel: "", language: "", cancellation: "no" }
     : messages.length === 1 &&
+        !/\b(pets?|mascotas?|perros?|dogs?|chiens?|animaux|animais)\b/i.test(question) &&
         !previous.zone &&
         !previous.category &&
         !locations(tours).some((zone) =>
@@ -186,6 +187,10 @@ Decide intent before picking tours:
 - more: wants different options, changes interests or rejects suggestions.
 - detail: asks about named tours, a specific recommendation, price, time, comparison or current tour.
 - other: general policies, contact, airport, etc. Don't suggest products for these.
+pets: "any" for a new general search for excursions allowing pets, even after choosing another activity.
+This resets the old category, not the guest's zone. "yes" if requiring pets in a specific category,
+"no" if the guest drops this requirement, "" otherwise. For a pet policy question about one named
+tour use detail and pets="". Use petsWelcome indices for pet-friendly recommendations.
 zone: Exact departure area from zones based ONLY on the guest's stated base or requested departure, never the page, a place to visit, airport or assistant text. Latest correction wins. Bavaro and Cap Cana map to Punta Cana. For a different unsupported base use "clear", otherwise "" to retain.
 category: slug when the guest chooses a category, "clear" to change interests or "" to keep. Use avoid for slugs of explicitly rejected categories only.
 avoidedActivities: newly rejected activities as short English keywords in titles (e.g. "monkey", "buggy", "zipline"). Do not reject a whole activity for disliking just one product.
@@ -200,6 +205,7 @@ Use empty arrays if irrelevant.`,
       JSON.stringify({
         locale,
         zones: locations(tours),
+        petsWelcome: tours.flatMap((t, i) => t.petsWelcome ? [i] : []),
         categories: categories.map((c) => [c.slug, c.title]),
         preferences: previous,
         ...seen,
@@ -217,6 +223,7 @@ Use empty arrays if irrelevant.`,
       }),
       {
         intent: { type: "string" },
+        pets: { type: "string" },
         zone: { type: "string" },
         category: { type: "string" },
         reject: indices,
@@ -264,6 +271,7 @@ Use empty arrays if irrelevant.`,
           return null;
         return {
           title: t.title,
+          petsWelcome: t.petsWelcome || undefined,
           url: tourPublicPath(locale, t.slug),
           currency: t.currency,
           priceTag: t.priceTag,
@@ -289,6 +297,7 @@ Use empty arrays if irrelevant.`,
         ? page.title
         : undefined,
     departure: plan.search.zone,
+    withPets: plan.search.withPets,
     avoidActivities: plan.search.avoidedActivities,
     menu: plan.kind ? { ask: plan.kind, options: plan.choices } : undefined,
     products,
@@ -322,6 +331,7 @@ Use empty arrays if irrelevant.`,
       ),
     }),
     search: plan.search,
+    products,
     menu: plan.menu,
     isMenu: Boolean(plan.kind),
     airport: selected.airport === "yes",

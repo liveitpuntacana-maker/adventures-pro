@@ -15,6 +15,7 @@ export type ChatKnowledgeTour = {
   category: string | null;
   categories: string[];
   departure: string | null;
+  petsWelcome: boolean;
 };
 
 export type ChatKnowledgeFaq = {
@@ -58,6 +59,8 @@ export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
     "priceTag": coalesce(priceTag, mainTour->priceTag),
     "currency": coalesce(currency, mainTour->currency, "USD"),
     "departure": coalesce(destination->title.en, mainTour->destination->title.en),
+    "petNotes": select(goodToKnow.en match "pet" || goodToKnow.es match "mascotas"
+      => [goodToKnow.en, goodToKnow.es]),
     "categories": array::compact([category->slug.current, ...categories[]->slug.current]),
     "category": coalesce(
       select(
@@ -100,6 +103,7 @@ type RawChatTour = {
   category?: string | null;
   categories?: string[] | null;
   departure?: string | null;
+  petNotes?: (string | null)[] | null;
 };
 
 // A new singleton, separate from the retired multilingual document. No
@@ -146,6 +150,12 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
       category: tour.category?.trim() || null,
       categories: [...new Set([...(tour.categories ?? []), ...(tour.category ? [tour.category] : [])])],
       departure: tour.departure?.trim() || null,
+      // Only an affirmative line in the published notes counts as evidence.
+      petsWelcome: (tour.petNotes ?? []).some(note =>
+        note?.split(/\r?\n/).some(line =>
+          /^[\s🐾•*-]*(?:pet[- ]friendly|apto para mascotas|se admiten mascotas)[.! ]*$/iu.test(line),
+        ),
+      ),
     }));
 
   return {

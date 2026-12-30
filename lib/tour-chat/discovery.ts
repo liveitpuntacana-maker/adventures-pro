@@ -4,6 +4,7 @@ import type { TourChatMessage, TourSearch } from "./types";
 
 export type Discovery = {
   intent?: string;
+  pets?: string;
   zone?: string;
   category?: string;
   reject?: number[];
@@ -106,6 +107,7 @@ export function readSearch(
   const ids = categories.map((c) => c.slug);
   return {
     zone: locations(tours).find((z) => z === raw?.zone),
+    withPets: raw?.withPets === true,
     category: ids.find((id) => id === raw?.category),
     excluded: tours
       .filter(
@@ -158,7 +160,8 @@ export function planDiscovery(
       (label) => label && normalized(label) === q,
     ),
   );
-  const intent = exactCategory || exactZone ? "explore" : selection.intent;
+  const newPetSearch = selection.pets === "any";
+  const intent = exactCategory || exactZone || newPetSearch ? "explore" : selection.intent;
   const exploring = intent === "explore" || intent === "more";
   const zone =
     exactZone ??
@@ -166,7 +169,7 @@ export function planDiscovery(
     (selection.zone === "clear" ? undefined : previous.zone);
   const category =
     exactCategory?.slug ??
-    (intent === "types" || selection.category === "clear"
+    (newPetSearch || intent === "types" || selection.category === "clear"
       ? undefined
       : (categories.find((c) => c.slug === selection.category)?.slug ??
         previous.category));
@@ -191,6 +194,8 @@ export function planDiscovery(
   }
   const search: TourSearch = {
     zone,
+    withPets: newPetSearch || selection.pets === "yes" ||
+      (selection.pets !== "no" && previous.withPets === true),
     category:
       category && !excludedCategories.has(category) ? category : undefined,
     excluded: [...excluded],
@@ -203,6 +208,7 @@ export function planDiscovery(
   };
   const eligible = (t: ChatKnowledgeTour) =>
     (!zone || t.departure === zone) &&
+    (!exploring || !search.withPets || t.petsWelcome) &&
     !excluded.has(t.slug) &&
     !t.categories.some((c) => excludedCategories.has(c)) &&
     !conflictsWithInterests(t.slug + " " + t.title, search);
@@ -219,7 +225,8 @@ export function planDiscovery(
   const categoryNames = available
     .map((c) => labels[c.slug]?.[index] || c.title)
     .filter(Boolean);
-  const picks = [...new Set(selection.tours)]
+  const indices = newPetSearch ? tours.map((_, i) => i) : selection.tours;
+  const picks = [...new Set(indices)]
     .filter((i) => {
       const t = tours[i];
       if (!Number.isInteger(i) || !t || !eligible(t)) return false;
@@ -237,7 +244,7 @@ export function planDiscovery(
       ? "types"
       : exploring && !zone
         ? "location"
-        : exploring && !picks.length
+        : exploring && !picks.length && !search.withPets
           ? "alternatives"
           : undefined;
   const choices = kind === "location" ? zones : categoryNames;

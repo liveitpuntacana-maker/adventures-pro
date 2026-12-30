@@ -46,7 +46,7 @@ type TourLinkProps = {
   onLinkClick?: (destinationUrl: string) => void;
 };
 
-function TourLink({ href, label, onLinkClick }: TourLinkProps) {
+export function TourLink({ href, label, onLinkClick }: TourLinkProps) {
   // A rejected link becomes plain text: a dead "#" would still look clickable
   // and tell the visitor to try it.
   if (!isSafeHref(href)) return <>{label}</>;

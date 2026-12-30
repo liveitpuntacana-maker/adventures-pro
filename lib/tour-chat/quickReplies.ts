@@ -41,3 +41,32 @@ export function parseQuickReplies(raw: string, menu = false) {
     return { reply };
   return { reply, quickReplies };
 }
+
+function words(text: string) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+// Match only an unambiguous name from this answer's catalogue records.
+// A generic preference ("Golf", "Beach") still sends a conversational reply.
+export function tourChoiceLinks(
+  labels: string[] | undefined,
+  products: { title: string; url: string }[],
+  reply: string,
+) {
+  if (!labels?.length || !products?.length) return;
+  const offered = products.filter(p =>
+    /^\/(?:en|es|fr-ca)\/excursions\/[a-z0-9-]+$/.test(p.url) &&
+    reply.includes(`${p.url})`),
+  );
+  return labels.map(label => {
+    const name = words(label)
+      .replace(/^(?:(?:yo )?(?:prefiero|elijo|me quedo con)|i (?:prefer|choose|pick)|je (?:prefere|choisis)|(?:eu )?prefiro) /, "")
+      .replace(/^(?:el|la|le|les|the|o|a) /, "");
+    if (name.length < 3 || /^(?:golf|beach|buggy|buggies|snorkel|catamaran|tour|private|punta cana|puerto plata)$/.test(name)) return null;
+    const matches = offered.filter(product =>
+      [product.title, product.url.split("/").pop()!].some(text => (" " + words(text) + " ").includes(" " + name + " ")),
+    );
+    return matches.length === 1 ? matches[0].url : null;
+  });
+}

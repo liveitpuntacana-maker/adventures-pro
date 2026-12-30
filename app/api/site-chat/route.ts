@@ -3,7 +3,7 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { contextFor } from "@/lib/tour-chat/catalog";
 import { MODEL, streamReply, hasChatKey } from "@/lib/tour-chat/provider";
 import { checkTransferLinks, SALES_INSTRUCTIONS } from "@/lib/tour-chat/systemPrompt";
-import { parseQuickReplies, visibleDeltas } from "@/lib/tour-chat/quickReplies";
+import { parseQuickReplies, tourChoiceLinks, visibleDeltas } from "@/lib/tour-chat/quickReplies";
 import type {
   SiteChatRequestBody,
   TourChatMessage,
@@ -16,7 +16,8 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const MAX_MESSAGES = 100;
-const MAX_CONTENT_CHARS = 2000;
+const MAX_VISITOR_CHARS = 2000;
+const MAX_ASSISTANT_HISTORY_CHARS = 4000;
 const MAX_PATH_CHARS = 300;
 
 /** Generous for a person typing, far below what a script would send. */
@@ -41,8 +42,10 @@ function sanitizeMessages(raw: unknown): TourChatMessage[] | null {
     if (role !== "user" && role !== "assistant") return null;
     if (typeof content !== "string") return null;
     const trimmed = content.trim();
-    if (!trimmed || trimmed.length > MAX_CONTENT_CHARS) return null;
-    messages.push({ role, content: trimmed });
+    if (!trimmed || (role === "user" && trimmed.length > MAX_VISITOR_CHARS)) return null;
+    // A long answer is replayed on every turn. Bound its history copy without
+    // rejecting this question and every future one in the session.
+    messages.push({ role, content: trimmed.slice(0, MAX_ASSISTANT_HISTORY_CHARS) });
   }
 
   if (messages[messages.length - 1]?.role !== "user") return null;
@@ -116,7 +119,11 @@ export async function POST(request: Request) {
       );
       reply = checkTransferLinks(parsed.reply, context.airport);
       if (!reply) throw new Error("empty_response");
-      return { ok: true, reply, quickReplies: parsed.quickReplies, search: context.search, model: MODEL };
+      return {
+        ok: true, reply, quickReplies: parsed.quickReplies,
+        choiceLinks: tourChoiceLinks(parsed.quickReplies, context.products, reply),
+        search: context.search, model: MODEL,
+      };
     };
     after(async () => {
       if (reply)
