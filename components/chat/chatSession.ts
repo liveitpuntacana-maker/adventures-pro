@@ -14,6 +14,7 @@ type Visit = {
   pendingName: string;
   emailAttempts: number;
   messages: TourChatMessage[];
+  quickReplies?: string[];
   busyUntil: number;
   fallback: boolean;
 };

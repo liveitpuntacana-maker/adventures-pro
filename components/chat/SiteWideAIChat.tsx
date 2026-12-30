@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle, Send, X } from "lucide-react";
+import { CornerUpLeft, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createChatSession } from "./chatSession";
 import { usePathname } from "@/i18n/navigation";
@@ -415,8 +415,8 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
     });
   }
 
-  function handleSend() {
-    const text = input.trim();
+  function handleSend(choice?: string) {
+    const text = (choice ?? input).trim();
     if (!text || isPending || leadStep !== "done") return;
 
     const nextMessages: TourChatMessage[] = [
@@ -426,10 +426,11 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
     void session.send(visit, async () => {
       session.update({
         messages: nextMessages,
+        quickReplies: undefined,
         busyUntil: Date.now() + CLIENT_TIMEOUT_MS + 2000,
         fallback: false,
       });
-      setInput("");
+      if (!choice) setInput("");
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -457,6 +458,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
 
         session.update({
           busyUntil: 0,
+          quickReplies: result.quickReplies,
           messages: [...nextMessages, { role: "assistant", content: result.reply }],
         });
       } catch {
@@ -561,6 +563,22 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
                   : message.content}
               </div>
             ))}
+
+            {!isPending && visit.quickReplies?.length && messages.at(-1)?.role === "assistant" ? (
+              <div className="flex flex-wrap gap-2">
+                {visit.quickReplies.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => handleSend(label)}
+                    className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-2xl border border-orange-400 bg-white px-3 py-2 text-left text-sm font-semibold leading-snug text-orange-800 transition-colors hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 active:bg-orange-100"
+                  >
+                    <CornerUpLeft aria-hidden="true" className="size-4 shrink-0 text-orange-600" />
+                    <span className="min-w-0 break-words">{label}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
 
             {isPending ? (
               <div className="mr-6 rounded-2xl rounded-tl-md bg-white px-3 py-2 text-sm leading-relaxed text-slate-700 shadow-sm whitespace-pre-wrap">

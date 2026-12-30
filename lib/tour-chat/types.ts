@@ -49,6 +49,7 @@ export type TourChatRequestBody = SiteChatRequestBody & {
 export type TourChatSuccessResponse = {
   ok: true;
   reply: string;
+  quickReplies?: string[];
   model: string;
 };
 

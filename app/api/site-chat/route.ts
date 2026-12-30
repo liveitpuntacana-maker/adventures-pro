@@ -3,6 +3,7 @@ import { routing, type AppLocale } from "@/i18n/routing";
 import { contextFor } from "@/lib/tour-chat/catalog";
 import { MODEL, streamReply, hasChatKey } from "@/lib/tour-chat/provider";
 import { checkTransferLinks, SALES_INSTRUCTIONS } from "@/lib/tour-chat/systemPrompt";
+import { parseQuickReplies, visibleDeltas } from "@/lib/tour-chat/quickReplies";
 import type {
   SiteChatRequestBody,
   TourChatMessage,
@@ -107,12 +108,14 @@ export async function POST(request: Request) {
     const context = await contextFor(locale, messages, pageTourSlug, signal);
     const encoder = new TextEncoder();
     const streaming = request.headers.get("accept") === "application/x-ndjson";
-    const answer = async (emit: (delta: string) => void) =>
-      checkTransferLinks(
-        await streamReply(SALES_INSTRUCTIONS, context.input, signal, emit),
-        context.airport,
-      );
     let reply = "";
+    const answer = async (emit: (delta: string) => void) => {
+      const raw = await streamReply(SALES_INSTRUCTIONS, context.input, signal, visibleDeltas(emit));
+      const parsed = parseQuickReplies(raw);
+      reply = checkTransferLinks(parsed.reply, context.airport);
+      if (!reply) throw new Error("empty_response");
+      return { ok: true, reply, quickReplies: parsed.quickReplies, model: MODEL };
+    };
     after(async () => {
       if (reply)
         await logChatSession({
@@ -130,8 +133,7 @@ export async function POST(request: Request) {
 
     // Cached widgets still expect one JSON response until the next page reload.
     if (!streaming) {
-      reply = await answer(() => {});
-      return NextResponse.json({ ok: true, reply, model: MODEL });
+      return NextResponse.json(await answer(() => {}));
     }
 
     const stream = new ReadableStream<Uint8Array>({
@@ -139,8 +141,7 @@ export async function POST(request: Request) {
         const send = (data: object) =>
           controller.enqueue(encoder.encode(JSON.stringify(data) + "\n"));
         try {
-          reply = await answer((delta) => send({ delta }));
-          send({ ok: true, reply, model: MODEL });
+          send(await answer((delta) => send({ delta })));
         } catch {
           if (!request.signal.aborted)
             send({ ok: false, error: "model_failed", fallback: "whatsapp" });
