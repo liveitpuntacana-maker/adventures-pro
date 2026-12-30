@@ -906,7 +906,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
                 contentName={tour.title}
                 value={Number.isFinite(adultLeadPriceValue) ? adultLeadPriceValue : undefined}
                 currency={currency}
-                className="mt-10 flex h-14 w-full items-center justify-center rounded-2xl bg-orange-500 text-base font-semibold text-white shadow-md shadow-orange-500/30 transition hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/35"
+                className="mt-10 flex h-14 w-full items-center justify-center rounded-2xl bg-orange-500 text-base font-semibold text-[#0a192f] shadow-md shadow-orange-500/30 transition hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/35"
               >
                 Book Now
               </BookNowLink>
@@ -942,7 +942,7 @@ export default async function TourDetailPage({ params }: TourPageProps) {
             contentName={tour.title}
             value={Number.isFinite(adultLeadPriceValue) ? adultLeadPriceValue : undefined}
             currency={currency}
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 px-5 text-sm font-semibold text-white shadow-md shadow-orange-500/30 transition hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/35"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-orange-500 px-5 text-sm font-semibold text-[#0a192f] shadow-md shadow-orange-500/30 transition hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/35"
           >
             Book Now
           </BookNowLink>

@@ -205,7 +205,7 @@ export default function ExcursionesCatalog({
                         contentName={title}
                         value={Number.isFinite(firstPricingValue) ? firstPricingValue : undefined}
                         currency={tour.currency}
-                        className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-orange-500 px-4 text-sm font-semibold text-white transition hover:bg-orange-600 max-sm:min-h-10 max-sm:flex-none max-sm:px-2 max-sm:text-xs"
+                        className="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-orange-500 px-4 text-sm font-semibold text-[#0a192f] transition hover:bg-orange-600 max-sm:min-h-10 max-sm:flex-none max-sm:px-2 max-sm:text-xs"
                       >
                         Book Now
                       </BookNowLink>

@@ -171,7 +171,7 @@ export default async function JusCollegePage({
                     href={option.peekUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-orange-500 px-6 text-sm font-semibold text-white shadow-md shadow-orange-500/25 transition hover:bg-orange-600"
+                    className="mt-5 inline-flex h-12 items-center justify-center rounded-xl bg-orange-500 px-6 text-sm font-semibold text-[#0a192f] shadow-md shadow-orange-500/25 transition hover:bg-orange-600"
                   >
                     {option.buttonLabel || "Book Now"}
                   </a>

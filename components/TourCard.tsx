@@ -10,7 +10,7 @@ import { hasTourRating } from "@/lib/tourRating";
 import { tourExcursionPath } from "@/lib/tourSlug";
 
 const DEFAULT_BOOK_NOW_CLASSNAME =
-  "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-orange-500 px-4 text-sm font-semibold text-white transition hover:bg-orange-600";
+  "inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-orange-500 px-4 text-sm font-semibold text-[#0a192f] transition hover:bg-orange-600";
 
 type TourCardProps = {
   tour: {
