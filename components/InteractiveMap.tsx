@@ -99,7 +99,7 @@ export default function InteractiveMap({ destinations = [] }: InteractiveMapProp
           up evenly. */}
       <nav
         aria-label={t("destinationsNav")}
-        className="mx-auto flex max-w-5xl flex-wrap items-stretch justify-center gap-3 lg:gap-x-[10%] lg:gap-y-6"
+        className="mx-auto flex max-w-5xl flex-wrap items-stretch justify-center gap-3 lg:gap-x-[4%] lg:gap-y-7"
       >
         {available.map((destination, index) => {
           const imageUrl = destinationImageUrl(destination.mainImage);
@@ -109,7 +109,7 @@ export default function InteractiveMap({ destinations = [] }: InteractiveMapProp
             <Link
               key={destination.slug}
               href={destinationExcursionPath(destination.slug)}
-              className="group relative isolate block aspect-[4/5] w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl bg-slate-800 shadow-md transition hover:-translate-y-1 hover:shadow-xl max-md:first:aspect-[16/9] max-md:first:w-full md:w-[calc(33.333%-0.5rem)] lg:w-[calc(20%-0.6rem)]"
+              className="group relative isolate block aspect-[4/5] w-[calc(50%-0.375rem)] overflow-hidden rounded-2xl bg-slate-800 shadow-md transition hover:-translate-y-1 hover:shadow-xl max-md:first:aspect-[16/9] max-md:first:w-full md:w-[calc(33.333%-0.5rem)] lg:w-[23%]"
             >
               {wideUrl ? (
                 <Image
@@ -126,7 +126,7 @@ export default function InteractiveMap({ destinations = [] }: InteractiveMapProp
                   alt=""
                   fill
                   className={`object-cover object-center transition duration-500 group-hover:scale-105 ${wideUrl ? "max-md:hidden" : ""}`}
-                  sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 200px"
+                  sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 236px"
                 />
               ) : null}
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
