@@ -4,7 +4,6 @@ import type { TourChatMessage, TourSearch } from "./types";
 
 export type Discovery = {
   intent?: string;
-  pets?: string;
   zone?: string;
   category?: string;
   reject?: number[];
@@ -19,22 +18,18 @@ const copy = {
   English: [
     "What kind of tour interests you?",
     "Where are you staying or leaving from?",
-    "I don’t have another match there. Want to try a different type of tour?",
   ],
   Spanish: [
     "¿Qué tipo de tour te interesa?",
     "¿Dónde te hospedas o desde dónde quieres salir?",
-    "No encuentro más opciones que encajen en esa zona. ¿Te interesa otro tipo de tour?",
   ],
   French: [
     "Quel type d’excursion vous intéresse ?",
     "Où séjournez-vous ou d’où souhaitez-vous partir ?",
-    "Je ne trouve pas d’autre option dans cette zone. Un autre type d’excursion vous intéresse ?",
   ],
   Portuguese: [
     "Que tipo de passeio você prefere?",
     "Onde você está hospedado ou de onde quer sair?",
-    "Não encontrei outras opções nessa região. Quer tentar outro tipo de passeio?",
   ],
 };
 
@@ -107,7 +102,6 @@ export function readSearch(
   const ids = categories.map((c) => c.slug);
   return {
     zone: locations(tours).find((z) => z === raw?.zone),
-    withPets: raw?.withPets === true,
     category: ids.find((id) => id === raw?.category),
     excluded: tours
       .filter(
@@ -160,16 +154,17 @@ export function planDiscovery(
       (label) => label && normalized(label) === q,
     ),
   );
-  const newPetSearch = selection.pets === "any";
-  const intent = exactCategory || exactZone || newPetSearch ? "explore" : selection.intent;
+  const intent = exactCategory || exactZone ? "explore" : selection.intent;
   const exploring = intent === "explore" || intent === "more";
   const zone =
     exactZone ??
     zones.find((z) => normalized(z) === normalized(selection.zone ?? "")) ??
-    (selection.zone === "clear" ? undefined : previous.zone);
+    (selection.zone === "clear" || selection.zone === "any"
+      ? undefined
+      : previous.zone);
   const category =
     exactCategory?.slug ??
-    (newPetSearch || intent === "types" || selection.category === "clear"
+    (intent === "types" || selection.category === "clear"
       ? undefined
       : (categories.find((c) => c.slug === selection.category)?.slug ??
         previous.category));
@@ -194,8 +189,6 @@ export function planDiscovery(
   }
   const search: TourSearch = {
     zone,
-    withPets: newPetSearch || selection.pets === "yes" ||
-      (selection.pets !== "no" && previous.withPets === true),
     category:
       category && !excludedCategories.has(category) ? category : undefined,
     excluded: [...excluded],
@@ -208,12 +201,11 @@ export function planDiscovery(
   };
   const eligible = (t: ChatKnowledgeTour) =>
     (!zone || t.departure === zone) &&
-    (!exploring || !search.withPets || t.petsWelcome) &&
     !excluded.has(t.slug) &&
     !t.categories.some((c) => excludedCategories.has(c)) &&
     !conflictsWithInterests(t.slug + " " + t.title, search);
   const candidates = tours.filter(
-    (t, i) => eligible(t) && !(exploring && seen.shown.includes(i)),
+    (t, i) => eligible(t) && !(intent === "more" && seen.shown.includes(i)),
   );
   const available = categories.filter((c) =>
     candidates.some((t) => t.categories.includes(c.slug)),
@@ -225,33 +217,31 @@ export function planDiscovery(
   const categoryNames = available
     .map((c) => labels[c.slug]?.[index] || c.title)
     .filter(Boolean);
-  const indices = newPetSearch ? tours.map((_, i) => i) : selection.tours;
-  const picks = [...new Set(indices)]
-    .filter((i) => {
-      const t = tours[i];
-      if (!Number.isInteger(i) || !t || !eligible(t)) return false;
-      if (!exploring) return intent !== "other";
-      return (
-        (!search.category || t.categories.includes(search.category)) &&
-        !seen.shown.includes(i)
-      );
-    })
-    .slice(0, 3);
+  // Named details can refer back to any published tour. For discovery the model
+  // supplies search terms, never a shortlist that would hide other matches.
+  const picks = exploring
+    ? candidates.filter(
+        (t) => !search.category || t.categories.includes(search.category),
+      )
+    : intent === "detail"
+      ? [...new Set(selection.tours)]
+          .filter(Number.isInteger)
+          .map((i) => tours[i])
+          .filter(Boolean)
+      : [];
 
   let menu: { reply: string; quickReplies: string[] } | undefined;
   const kind =
     intent === "types"
       ? "types"
-      : exploring && !zone
+      : exploring && !zone && selection.zone !== "any"
         ? "location"
-        : exploring && !picks.length && !search.withPets
-          ? "alternatives"
-          : undefined;
+        : undefined;
   const choices = kind === "location" ? zones : categoryNames;
   if (kind && language && choices.length) {
     menu = {
-      reply: copy[language][kind === "types" ? 0 : kind === "location" ? 1 : 2],
-      quickReplies: choices.slice(0, 8),
+      reply: copy[language][kind === "types" ? 0 : 1],
+      quickReplies: choices,
     };
   }
   return { search, picks, menu, kind, choices, exploring };

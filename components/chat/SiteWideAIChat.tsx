@@ -521,11 +521,11 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
         </div>
       ) : (
         <section
-          className="pointer-events-auto flex h-[min(28rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-2xl shadow-orange-500/20 max-[460px]:mb-16 max-[460px]:max-h-[calc(100dvh-11rem)]"
+          className="pointer-events-auto flex h-[min(28rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-2xl md:shadow-orange-500/20 max-md:border-white max-md:shadow-[0_12px_40px_rgba(10,25,47,0.36),0_0_0_100vmax_rgba(10,25,47,0.28)] max-[460px]:mb-16 max-[460px]:max-h-[calc(100dvh-11rem)]"
           aria-label={copy.title}
           data-clarity-mask="True"
         >
-          <header className="flex items-start justify-between gap-3 border-b border-orange-200/80 bg-orange-500 px-4 py-3 text-white">
+          <header className="flex items-start justify-between gap-3 border-b border-orange-200/80 bg-orange-500 px-4 py-3 text-white max-md:bg-linear-to-br max-md:from-[#ad3508] max-md:via-[#c74306] max-md:to-[#ff780a]">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold tracking-tight">{copy.title}</p>
               <p className="truncate text-xs text-orange-50/95" role="status">

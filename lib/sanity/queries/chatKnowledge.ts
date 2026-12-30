@@ -6,6 +6,21 @@ import { cancellationPolicyPlainText } from "@/lib/content/cancellationPolicy";
 import { faqAnswerText, getFaqs } from "@/lib/content/faqs";
 import { navCategoriesQuery, type NavCategory } from "@/lib/sanityCategories";
 
+export type TourDetails = {
+  prices?: {label: string; price: number}[] | null;
+  starts?: string | null;
+  duration?: string | null;
+  days?: string | null;
+  ages?: string | null;
+  included?: string | null;
+  excluded?: string | null;
+  notes?: string | null;
+  itinerary?: string | null;
+  description?: string | null;
+  faq?: string | null;
+  combo?: {dayLabel: string; tour: Record<string, unknown>}[] | null;
+};
+
 export type ChatKnowledgeTour = {
   title: string;
   slug: string;
@@ -15,7 +30,7 @@ export type ChatKnowledgeTour = {
   category: string | null;
   categories: string[];
   departure: string | null;
-  petsWelcome: boolean;
+  details: TourDetails;
 };
 
 export type ChatKnowledgeFaq = {
@@ -29,6 +44,7 @@ export type ChatKnowledge = {
   categories: NavCategory[];
   faqs: ChatKnowledgeFaq[];
   supplements: ChatKnowledgeFaq[];
+  about?: string;
   office: string;
   contactHours: string;
   policies: {
@@ -41,7 +57,8 @@ export type ChatKnowledge = {
 };
 
 /**
- * Compact catalogue for routing. Details are fetched only for selected tours.
+ * One cacheable projection for the whole catalogue, independent of visitor queries.
+ * Search the English source across locales, preserving localized titles and links.
  */
 export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
   *[_type == "tour" && defined(slug.current)]
@@ -59,8 +76,22 @@ export const CHAT_TOURS_QUERY = defineQuery(/* groq */ `
     "priceTag": coalesce(priceTag, mainTour->priceTag),
     "currency": coalesce(currency, mainTour->currency, "USD"),
     "departure": coalesce(destination->title.en, mainTour->destination->title.en),
-    "petNotes": select(goodToKnow.en match "pet" || goodToKnow.es match "mascotas"
-      => [goodToKnow.en, goodToKnow.es]),
+    "details": {
+      "prices": select(count(pricing)>0 => pricing[]{label,price}, mainTour->pricing[]{label,price}),
+      "starts": coalesce(starts.en, starts.es, starts.frCA, mainTour->starts.en),
+      "duration": coalesce(duration.en, duration.es, duration.frCA, mainTour->duration.en),
+      "days": coalesce(availability.en, availability.es, availability.frCA, mainTour->availability.en),
+      "ages": coalesce(ages.en, ages.es, ages.frCA, mainTour->ages.en),
+      "included": coalesce(includes.en, includes.es, includes.frCA),
+      "excluded": coalesce(excludes.en, excludes.es, excludes.frCA),
+      "notes": coalesce(goodToKnow.en, goodToKnow.es, goodToKnow.frCA),
+      "itinerary": coalesce(whatHappens.en, whatHappens.es, whatHappens.frCA),
+      "description": coalesce(infoTour.en, infoTour.es, infoTour.frCA),
+      "faq": coalesce(faq.en, faq.es, faq.frCA),
+      "combo":coalesce(comboDays,comboItems)[]{dayLabel,tour->{
+        "title":title.en,"starts":starts.en,"duration":duration.en,"ages":ages.en,"includes":includes.en
+      }}
+    },
     "categories": array::compact([category->slug.current, ...categories[]->slug.current]),
     "category": coalesce(
       select(
@@ -103,7 +134,7 @@ type RawChatTour = {
   category?: string | null;
   categories?: string[] | null;
   departure?: string | null;
-  petNotes?: (string | null)[] | null;
+  details: TourDetails;
 };
 
 // A new singleton, separate from the retired multilingual document. No
@@ -116,7 +147,7 @@ const SUPPLEMENTS_QUERY = defineQuery(/* groq */ `
 export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
   const activeLocale = normalizeLocale(locale);
 
-  const [rawTours, extra, categories] = await Promise.all([
+  const [rawTours, extra, categories, about] = await Promise.all([
     client.fetch<RawChatTour[]>(
       CHAT_TOURS_QUERY,
       { locale: activeLocale },
@@ -132,6 +163,11 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
     // Share the cached navigation query, including categories added in Studio.
     client.fetch<NavCategory[]>(navCategoriesQuery, { locale: activeLocale },
       sanityCache([SANITY_TAGS.category])).catch(() => []),
+    client.fetch<string | null>(
+      defineQuery(`*[_type == "aboutPage"][0].whoWeAreBody.en`),
+      {},
+      sanityCache([SANITY_TAGS.aboutPage]),
+    ).catch(() => null),
   ]);
 
   const tours: ChatKnowledgeTour[] = (rawTours ?? [])
@@ -150,12 +186,7 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
       category: tour.category?.trim() || null,
       categories: [...new Set([...(tour.categories ?? []), ...(tour.category ? [tour.category] : [])])],
       departure: tour.departure?.trim() || null,
-      // Only an affirmative line in the published notes counts as evidence.
-      petsWelcome: (tour.petNotes ?? []).some(note =>
-        note?.split(/\r?\n/).some(line =>
-          /^[\s🐾•*-]*(?:pet[- ]friendly|apto para mascotas|se admiten mascotas)[.! ]*$/iu.test(line),
-        ),
-      ),
+      details: tour.details,
     }));
 
   return {
@@ -164,6 +195,7 @@ export async function getChatKnowledge(locale: string): Promise<ChatKnowledge> {
     categories,
     faqs: officialFaqs(activeLocale),
     supplements: (extra ?? []).filter(item => item?.question?.trim() && item?.answer?.trim()),
+    about: typeof about === "string" ? about.trim() : undefined,
     office: essentials.find(faq => /visit your office/i.test(faq.question))?.answer ?? "",
     contactHours: essentials.find(faq => /reach the team/i.test(faq.question))?.answer ?? "",
     policies: {

@@ -29,7 +29,6 @@ export type TourChatContext = {
 };
 
 export type TourSearch = {
-  withPets?: boolean;
   zone?: string;
   category?: string;
   excluded: string[];

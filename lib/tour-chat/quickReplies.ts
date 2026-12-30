@@ -11,7 +11,7 @@ export function visibleDeltas(emit: (delta: string) => void) {
 }
 
 // Suggestions are optional UI data. Never include them in history or the transcript.
-export function parseQuickReplies(raw: string, menu = false) {
+export function parseQuickReplies(raw: string) {
   const [text, options] = raw.split(/<choices>/i, 2);
   const reply = text.trim();
   if (
@@ -29,7 +29,6 @@ export function parseQuickReplies(raw: string, menu = false) {
   const unique = new Set(quickReplies.map((label) => label.toLowerCase()));
   if (
     quickReplies.length < 2 ||
-    quickReplies.length > (menu ? 8 : 3) ||
     unique.size !== quickReplies.length ||
     quickReplies.some(
       (label) =>

@@ -40,12 +40,13 @@ async function request(
 ) {
   const key = apiKey();
   if (!key) throw new Error("missing_gemini_key");
-  const maxOutputTokens = report ? 6000 : fields ? 300 : 650;
+  const maxOutputTokens = report ? 6000 : fields ? 2048 : 8192;
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: instructions }] },
     contents: [{ role: "user", parts: [{ text: input }] }],
     generationConfig: {
-      thinkingConfig: { thinkingLevel: "MINIMAL" },
+      // Routing and reporting only extract data. Spend reasoning time on the answer.
+      thinkingConfig: { thinkingLevel: fields ? "MINIMAL" : "MEDIUM" },
       maxOutputTokens,
       ...(fields
         ? {

@@ -115,7 +115,6 @@ export async function POST(request: Request) {
     const answer = async (emit: (delta: string) => void) => {
       const parsed = context.menu ?? parseQuickReplies(
         await streamReply(SALES_INSTRUCTIONS, context.input, signal, visibleDeltas(emit)),
-        context.isMenu,
       );
       reply = checkTransferLinks(parsed.reply, context.airport);
       if (!reply) throw new Error("empty_response");
