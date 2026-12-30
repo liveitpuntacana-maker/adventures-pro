@@ -10,6 +10,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
 import SiteWideAIChatLazy from "@/components/chat/SiteWideAIChatLazy";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import { routing, type AppLocale } from "@/i18n/routing";
 import {
   buildTravelAgencyJsonLd,
@@ -126,6 +127,7 @@ export default async function LocaleLayout({
           <SiteHeader categories={categories} destinations={destinations} />
           {children}
           <Footer />
+          <WhatsAppButton locale={locale as AppLocale} />
           <SiteWideAIChatLazy locale={locale as AppLocale} />
         </NextIntlClientProvider>
       </body>

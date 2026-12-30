@@ -90,11 +90,11 @@ export default async function TeamGrid({
           {subtitle}
         </p>
       ) : null}
-      <div className="mt-0 grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="flex flex-wrap justify-center gap-6">
         {team.map((member) => (
           <article
             key={member._id}
-            className="group rounded-3xl bg-white p-4 shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl"
+            className="group w-full rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
           >
             <div className="w-full overflow-hidden rounded-3xl bg-slate-100">
               {member.image ? (

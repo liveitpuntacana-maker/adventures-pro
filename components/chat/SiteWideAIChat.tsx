@@ -512,7 +512,7 @@ export default function SiteWideAIChat({ locale }: SiteWideAIChatProps) {
         </div>
       ) : (
         <section
-          className="pointer-events-auto flex h-[min(28rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-2xl shadow-orange-500/20"
+          className="pointer-events-auto flex h-[min(28rem,70vh)] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-orange-200/80 bg-white shadow-2xl shadow-orange-500/20 max-[460px]:mb-16 max-[460px]:max-h-[calc(100dvh-11rem)]"
           aria-label={copy.title}
           data-clarity-mask="True"
         >
